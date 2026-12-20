@@ -400,8 +400,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         <input type="number" id="numLoad" min="1" max="40" step="0.5" value="9" inputmode="decimal">
       </div>
       <div class="row" style="display:block">
-        <label for="rngSoc">Batería al empezar el día: <b id="socVal">70 %</b></label>
-        <input type="range" id="rngSoc" min="25" max="100" step="5" value="70">
+        <label for="rngSoc">Batería al empezar el día: <b id="socVal">100 %</b></label>
+        <input type="range" id="rngSoc" min="25" max="100" step="5" value="100">
       </div>
 
       <details>
@@ -965,7 +965,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   var set = {
     p04: 'SBU', p05: 'OSO', p12: 60, p13: 95,
     season: 'summer', cloudy: false, total: 9, shape: E.DEFAULT_SHAPE.slice(),
-    soc0: 70, gridUp: true
+    soc0: 100, gridUp: true
   };
   var tariff = 180;            // $ por kWh (editable)
   var sim = null, running = false, speed = 30, carry = 0, lastTs = 0, shownEv = 0;
@@ -1036,7 +1036,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   /* ---------- Reinicio ---------- */
   function resetSim() {
     running = false; carry = 0; shownEv = 0; dayN = 1; dias = []; set.spikeKw = 0; picoHasta = -1;
-    try { daysTarget = parseInt($('selDays').value, 10) || 1; } catch (e) { daysTarget = 1; }
+    try { daysTarget = parseInt($('selDays').value, 10) || 1; set.soc0 = parseInt($('rngSoc').value, 10) || 100; } catch (e) { daysTarget = 1; }
     gridLive = !set.offgrid; genOn = false; updateAC();
     sim = E.createSim(cfg, set);
     $('msgs').innerHTML = '<li class="vacio">Aquí aparecerán los avisos mientras corre la simulación.</li>';

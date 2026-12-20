@@ -2,7 +2,7 @@
 /* Funcionamiento sin conexión del simulador SurVolt.
    La página se busca primero en internet (así siempre llega la última versión)
    y, si no hay conexión, se usa la copia guardada. */
-var VERSION = 'survolt-sim-v6';
+var VERSION = 'survolt-sim-v7';
 var ARCHIVOS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
