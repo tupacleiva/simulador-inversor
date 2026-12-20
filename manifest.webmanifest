@@ -1,6 +1,6 @@
 {
-  "name": "SurVolt · Simulador de su inversor",
-  "short_name": "SurVolt",
+  "name": "Simulador de Inversor SurVolt",
+  "short_name": "Simulador SurVolt",
   "description": "Aprenda a programar su inversor Felicity sin riesgo.",
   "lang": "es-CL",
   "start_url": "./index.html",

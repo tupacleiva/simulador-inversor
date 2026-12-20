@@ -1,4 +1,6 @@
-# Simulador del inversor SurVolt (app instalable)
+# Simulador de Inversor SurVolt (app instalable)
+
+© 2026 SurVolt Soluciones SpA. Todos los derechos reservados. Ver `LICENSE`.
 
 Archivos que deben quedar juntos en la raíz del repositorio:
 
@@ -30,14 +32,17 @@ Dirección: `https://tupacleiva.github.io/simulador-inversor/` (es la del QR).
 
 El simulador lee los datos del equipo desde el link, para hacer un QR distinto por instalación:
 
-`https://tupacleiva.github.io/simulador-inversor/?bat=5.12&kwp=2.9&tarifa=195&consumo=7`
+`https://tupacleiva.github.io/simulador-inversor/?inv=6&bat=8.75&paneles=6&tarifa=195`
+
+Con el equipo en el link, el cliente no ve la pantalla de «¿Cuál es su instalación?». Sin link, la ve la primera vez y la app recuerda lo que eligió.
 
 | Dato | Qué es |
 |---|---|
-| `bat` | capacidad de la batería (kWh) |
-| `kwp` | potencia de los paneles (kWp); ajusta el sol diario en la misma proporción |
+| `inv` | inversor: `6` o `8` (kW) |
+| `bat` | batería: `5.12`, `8.75`, `14.3` o `23.5` (kWh) |
+| `paneles` | cantidad de paneles OSDA 585 W |
+| `kwp` | potencia de paneles distinta (opcional, en kWp) |
 | `pvv` / `pvi` | sol de un día de verano / invierno (kWh) |
-| `inv` | potencia del inversor (kW) |
 | `tarifa` | $ por kWh |
 | `consumo` | consumo diario de la casa (kWh) |
 

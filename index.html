@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  Simulador de Inversor SurVolt
+  © 2026 SurVolt Soluciones SpA. Todos los derechos reservados.
+  Prohibida su copia, modificación o distribución sin autorización escrita del titular.
+-->
 <html lang="es-CL">
 <head>
 <meta charset="utf-8">
@@ -9,9 +14,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SurVolt">
+<meta name="apple-mobile-web-app-title" content="Simulador SurVolt">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Simulador de su inversor · SurVolt</title>
+<title>Simulador de Inversor SurVolt</title>
 <style>
 :root{
   color-scheme:light;
@@ -149,6 +154,26 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
 .top .instalar{min-height:36px;padding:4px 10px;font-size:13px;background:var(--amber);border-color:var(--amber);color:var(--navy)}
 .top .instalar[hidden]{display:none}
+
+/* fase previa */
+.setup{position:fixed;inset:0;z-index:60;background:rgba(15,42,67,.72);overflow:auto;padding:16px 12px 80px;display:flex;justify-content:center;align-items:flex-start}
+.setup[hidden]{display:none}
+.setup-card{background:#fff;border-radius:16px;padding:18px 16px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.setup-card h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.setup-card h3{margin:16px 0 8px;color:var(--navy);font-size:16px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;min-height:64px;color:var(--txt);font-weight:700}
+.opts button small{display:block;font-weight:400;color:var(--grey);font-size:12px;margin-top:2px}
+.opts button.on{border-color:var(--navy);background:var(--blue-l)}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper .btn{width:52px;font-size:24px;padding:0}
+.stepper-val{flex:1;text-align:center;font-size:16px}
+.stepper-val b{font-size:30px;color:var(--navy)}
+.stepper-val small{display:block;color:var(--grey);font-size:13px}
+.setup-res{margin-top:14px;padding:10px 12px;background:var(--amber-l);border-radius:10px;font-size:14px}
+.setup-go{width:100%;margin-top:14px;font-size:17px;min-height:52px}
+.inst{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
+.inst b{color:var(--navy);font-size:15px}
 </style>
 </head>
 <body>
@@ -158,10 +183,40 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     <span>Sur<b>Volt</b></span>
   </div>
   <button class="btn instalar" id="btnInstalar" hidden>Instalar app</button>
-  <div class="sub">Simulador de su inversor<br>Felicity</div>
+  <div class="sub">Simulador<br>de Inversor</div>
 </header>
 
+<!-- ===== Fase previa: elegir la instalación ===== -->
+<div class="setup" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="setup-card">
+    <h2 id="setupTitle">¿Cuál es su instalación?</h2>
+    <p class="hint">Elija los equipos que tiene en su casa. Si no está seguro, revise la etiqueta del inversor y de la batería, o pregúntele a SurVolt.</p>
+
+    <h3>1 · Inversor</h3>
+    <div class="opts" id="optInv"></div>
+
+    <h3>2 · Batería</h3>
+    <div class="opts" id="optBat"></div>
+
+    <h3>3 · Paneles OSDA 585 W</h3>
+    <div class="stepper">
+      <button class="btn" id="panMenos" aria-label="Un panel menos">−</button>
+      <div class="stepper-val"><b id="panN">6</b> paneles<small id="panKwp">3,51 kWp</small></div>
+      <button class="btn" id="panMas" aria-label="Un panel más">+</button>
+    </div>
+    <p class="hint" id="panHint"></p>
+
+    <div class="setup-res" id="setupRes"></div>
+    <button class="btn primary setup-go" id="setupGo">Continuar al simulador</button>
+  </div>
+</div>
+
 <main>
+  <section class="card full inst" id="inst">
+    <div><span class="hint">Su instalación</span><br><b id="instTxt">—</b></div>
+    <button class="btn" id="btnInst">Cambiar</button>
+  </section>
+
   <!-- ===== Columna izquierda: la casa y la simulación ===== -->
   <div class="col">
     <section class="card" id="casa">
@@ -300,8 +355,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         <div class="grid2" style="margin-top:8px">
           <label>Batería
             <select id="eqBattSel">
-              <option value="8.75">Felicity FLA48171-EU (8,75 kWh)</option>
               <option value="5.12">Felicity FLA48100-EU (5,12 kWh)</option>
+              <option value="8.75">Felicity FLA48171-EU (8,75 kWh)</option>
+              <option value="14.3">Felicity 14,3 kWh</option>
+              <option value="23.5">Felicity 23,5 kWh</option>
               <option value="custom">Otra</option>
             </select>
           </label>
@@ -387,11 +444,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     <p class="hint" style="margin:4px 0 0"><b>iPhone (Safari):</b> toque el botón Compartir y elija «Agregar a pantalla de inicio».</p>
     <p class="hint" style="margin:4px 0 0">Después abre con su ícono de SurVolt, a pantalla completa y sin necesidad de internet.</p>
   </details>
+  <p class="hint" style="margin:10px 0 0;text-align:center">© 2026 SurVolt Soluciones SpA. Todos los derechos reservados.</p>
 </section>
 
 <footer class="aviso"><b>Simulación aproximada.</b> Ante dudas, consulte a SurVolt antes de cambiar su inversor.</footer>
 
 <script>
+/*! Simulador de Inversor SurVolt — © 2026 SurVolt Soluciones SpA. Todos los derechos reservados. */
 /* ============================================================
    MOTOR DE SIMULACIÓN — Simulador del inversor SurVolt
    Balance de energía en pasos de 1 minuto.
@@ -772,6 +831,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
 </script>
 <script>
+/*! Simulador de Inversor SurVolt — © 2026 SurVolt Soluciones SpA. Todos los derechos reservados. */
 /* ============================================================
    INTERFAZ — Simulador del inversor SurVolt
    ============================================================ */
@@ -807,8 +867,29 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     '13': 'Con cuánta batería la casa vuelve a la batería'
   };
 
+  /* ---------- Equipos que instala SurVolt ---------- */
+  // SUPUESTO (por verificar): el inversor de 8 kW usa los mismos programas 04, 05, 12 y 13 que el IVEM6048,
+  // y los límites de carga y de paneles de abajo son aproximados.
+  var EQ = {
+    inv: [
+      { id: '6', nombre: 'Felicity IVEM6048', det: '6 kW · 48 V', kw: 6, chg: 3.0, maxPan: 8 },
+      { id: '8', nombre: 'Felicity 8 kW', det: '8 kW · 48 V', kw: 8, chg: 4.0, maxPan: 12 }
+    ],
+    bat: [
+      { kwh: 5.12, nombre: 'Felicity 5,12 kWh', det: 'FLA48100-EU', chg: 2.5 },
+      { kwh: 8.75, nombre: 'Felicity 8,75 kWh', det: 'FLA48171-EU', chg: 3.0 },
+      { kwh: 14.3, nombre: 'Felicity 14,3 kWh', det: 'Litio 48 V', chg: null },
+      { kwh: 23.5, nombre: 'Felicity 23,5 kWh', det: 'Litio 48 V', chg: null }
+    ],
+    panelW: 585, minPan: 4,
+    solPorKwp: { summer: 17 / 3.48, winter: 5 / 3.48 }   // kWh por kWp en un día despejado (Biobío)
+  };
+  var inst = { inv: '6', bat: 8.75, n: 6 };
+  var LS_KEY = 'survolt-sim-instalacion';
+
   function $(id) { return document.getElementById(id); }
   function nf(x, d) { return Number(x).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  function kwh(x) { return Number(x).toLocaleString('es-CL', { maximumFractionDigits: 2 }); }
   function money(x) { return '$' + Math.round(x).toLocaleString('es-CL'); }
   function num(v, def) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : def; }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -1285,6 +1366,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     cfg.pvDay.winter = clamp(num($('eqPvI').value, cfg.pvDay.winter), 0, 200);
     tariff = clamp(num($('eqTariff').value, tariff), 0, 5000);
     fillEquipo();
+    renderInstTxt();
     if (resetAfter) resetSim();
   }
 
@@ -1377,10 +1459,15 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
 
   /* ---------- Datos del equipo en el link ---------- */
+  var urlEq = false;
   function applyUrlParams() {
     try {
       var q = new URLSearchParams(location.search), v;
       var g = function (k, a, b) { if (!q.has(k)) return null; var n = num(q.get(k), NaN); return isFinite(n) ? clamp(n, a, b) : null; };
+      if ((v = g('paneles', 1, 40)) !== null) { inst.n = Math.round(v); urlEq = true; }
+      if ((v = g('inv', 1, 50)) !== null) { var iv = EQ.inv.filter(function (x) { return x.kw === v; })[0]; if (iv) { inst.inv = iv.id; urlEq = true; } }
+      if ((v = g('bat', 1, 100)) !== null) { if (EQ.bat.some(function (x) { return x.kwh === v; })) { inst.bat = v; urlEq = true; } }
+      if (urlEq) applyInst();
       if ((v = g('kwp', 0.5, 100)) !== null) {
         var f = v / cfg.pvKwp; cfg.pvKwp = v;
         cfg.pvDay.summer = Math.round(cfg.pvDay.summer * f * 10) / 10; cfg.pvDay.winter = Math.round(cfg.pvDay.winter * f * 10) / 10;
@@ -1391,23 +1478,106 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       if ((v = g('inv', 1, 50)) !== null) cfg.invKw = v;
       if ((v = g('tarifa', 0, 5000)) !== null) tariff = v;
       if ((v = g('consumo', 1, 40)) !== null) set.total = v;
+      if (q.has('kwp') || q.has('pvv') || q.has('pvi')) urlEq = true;
     } catch (e) { /* navegador antiguo: se usan los valores por defecto */ }
   }
   function equipoLink() {
     var base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://tupacleiva.github.io/simulador-inversor/';
-    return base + '?bat=' + cfg.battKwh + '&kwp=' + cfg.pvKwp + '&pvv=' + cfg.pvDay.summer + '&pvi=' + cfg.pvDay.winter +
+    var conPaneles = Math.abs(kwpDe(inst.n) - cfg.pvKwp) < 0.005 ? '&paneles=' + inst.n : '';
+    return base + '?bat=' + cfg.battKwh + conPaneles + '&kwp=' + cfg.pvKwp + '&pvv=' + cfg.pvDay.summer + '&pvi=' + cfg.pvDay.winter +
       '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total;
+  }
+
+  /* ---------- Fase previa: la instalación ---------- */
+  function invSel() { return EQ.inv.filter(function (x) { return x.id === inst.inv; })[0] || EQ.inv[0]; }
+  function batSel() { return EQ.bat.filter(function (x) { return x.kwh === inst.bat; })[0] || EQ.bat[1]; }
+  function kwpDe(n) { return Math.round(n * EQ.panelW / 10) / 100; }
+
+  function renderSetup() {
+    $('optInv').innerHTML = EQ.inv.map(function (x) {
+      return '<button data-v="' + x.id + '" class="' + (x.id === inst.inv ? 'on' : '') + '">' + x.nombre + '<small>' + x.det + '</small></button>';
+    }).join('');
+    $('optBat').innerHTML = EQ.bat.map(function (x) {
+      return '<button data-v="' + x.kwh + '" class="' + (x.kwh === inst.bat ? 'on' : '') + '">' + x.nombre + '<small>' + x.det + '</small></button>';
+    }).join('');
+    var iv = invSel();
+    inst.n = clamp(inst.n, EQ.minPan, iv.maxPan);
+    var kwp = kwpDe(inst.n);
+    $('panN').textContent = inst.n;
+    $('panKwp').textContent = nf(kwp, 2) + ' kWp';
+    $('panMenos').disabled = inst.n <= EQ.minPan;
+    $('panMas').disabled = inst.n >= iv.maxPan;
+    $('panHint').textContent = 'Con el inversor de ' + iv.kw + ' kW se pueden simular de ' + EQ.minPan + ' a ' + iv.maxPan + ' paneles.';
+    var b = batSel();
+    $('setupRes').innerHTML = 'Un día de sol, sus paneles producen cerca de <b>' + nf(kwp * EQ.solPorKwp.summer, 0) + ' kWh en verano</b> y <b>' +
+      nf(kwp * EQ.solPorKwp.winter, 0) + ' kWh en invierno</b>. Su batería guarda <b>' + kwh(b.kwh) + ' kWh</b>, y la casa puede usar unos ' +
+      nf(b.kwh * (100 - cfg.cutoff) / 100, 1) + ' kWh antes del corte del 25 %.';
+  }
+
+  function instTexto() {
+    var iv = invSel(), b = batSel();
+    return iv.nombre + ' · batería ' + kwh(b.kwh) + ' kWh · ' + inst.n + ' paneles OSDA 585 W (' + nf(kwpDe(inst.n), 2) + ' kWp)';
+  }
+
+  // si el equipo se editó a mano y ya no coincide con la lista, se muestra como personalizado
+  function renderInstTxt() {
+    var iv = invSel(), b = batSel();
+    var igual = cfg.invKw === iv.kw && cfg.battKwh === b.kwh && Math.abs(cfg.pvKwp - kwpDe(inst.n)) < 0.005;
+    $('instTxt').textContent = igual ? instTexto()
+      : 'Personalizada · inversor ' + nf(cfg.invKw, 1) + ' kW · batería ' + kwh(cfg.battKwh) + ' kWh · paneles ' + nf(cfg.pvKwp, 2) + ' kWp';
+  }
+
+  function applyInst() {
+    var iv = invSel(), b = batSel(), kwp = kwpDe(inst.n);
+    cfg.invKw = iv.kw;
+    cfg.battKwh = b.kwh;
+    cfg.pvKwp = kwp;
+    cfg.pvDay.summer = Math.round(kwp * EQ.solPorKwp.summer * 10) / 10;
+    cfg.pvDay.winter = Math.round(kwp * EQ.solPorKwp.winter * 10) / 10;
+    cfg.maxChargeKw = b.chg ? Math.min(iv.chg, b.chg) : iv.chg;
+    renderInstTxt();
+  }
+
+  function saveInst() { try { localStorage.setItem(LS_KEY, JSON.stringify(inst)); } catch (e) { /* sin memoria del navegador */ } }
+  function loadInst() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (o && EQ.inv.some(function (x) { return x.id === o.inv; }) && EQ.bat.some(function (x) { return x.kwh === o.bat; })) {
+        inst = { inv: o.inv, bat: o.bat, n: clamp(parseInt(o.n, 10) || 6, EQ.minPan, 12) };
+        return true;
+      }
+    } catch (e) { /* nada guardado */ }
+    return false;
+  }
+
+  function openSetup() { renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; try { $('setupGo').focus(); } catch (e) {} }
+  function closeSetup() {
+    $('setup').hidden = true; document.body.style.overflow = '';
+    applyInst(); saveInst(); fillEquipo(); resetSim(); renderProgTable();
+  }
+
+  function wireSetup() {
+    $('optInv').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { inst.inv = b.getAttribute('data-v'); renderSetup(); } });
+    $('optBat').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { inst.bat = parseFloat(b.getAttribute('data-v')); renderSetup(); } });
+    $('panMenos').addEventListener('click', function () { inst.n--; renderSetup(); });
+    $('panMas').addEventListener('click', function () { inst.n++; renderSetup(); });
+    $('setupGo').addEventListener('click', closeSetup);
+    $('btnInst').addEventListener('click', openSetup);
   }
 
   /* ---------- Inicio ---------- */
   function init() {
+    var guardada = loadInst();
+    applyInst();
     applyUrlParams();
     fillPct($('sel12'), E.RANGES.p12); fillPct($('sel13'), E.RANGES.p13);
     buildShape(); fillEquipo(); syncSeasonUI(); syncLoadUI();
     renderEscenarios(); renderLegend(); syncSimple(); renderProgTable(); renderRuleWarning();
-    wire(); wireInstalar();
+    wire(); wireInstalar(); wireSetup();
+    renderInstTxt();
     resetSim();
     lcdRender();
+    if (!guardada && !urlEq) openSetup();
   }
 
   /* ---------- App instalable ---------- */
