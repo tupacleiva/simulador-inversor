@@ -174,6 +174,29 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 .setup-go{width:100%;margin-top:14px;font-size:17px;min-height:52px}
 .inst{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
 .inst b{color:var(--navy);font-size:15px}
+
+.gen-estado{padding:10px 12px;border-radius:10px;background:#eef1f4;font-weight:700;margin-bottom:8px}
+.gen-estado.on{background:var(--green-l);color:#1d6b3d}
+.gen-pasos{margin:6px 0 0;padding-left:20px;font-size:14px}
+.gen-pasos li{margin-bottom:6px}
+
+.seg-grid{display:grid;gap:12px}
+@media(min-width:700px){.seg-grid{grid-template-columns:1fr 1fr}}
+.paso-box{border:1px solid var(--line);border-radius:12px;padding:12px}
+.paso-box h3{margin:0 0 8px}
+.paso-box ol{margin:0;padding-left:22px;font-size:15px}
+.paso-box li{margin-bottom:8px}
+.paso-box li small{display:block;color:var(--grey);font-size:13px}
+.ojo{margin-top:10px;padding:10px 12px;background:var(--red-l);border-radius:10px;font-size:14px;color:#7c1f1a}
+.gen-sub{margin:12px 0 6px;font-size:15px;color:var(--navy)}
+.gen-opc{display:grid;gap:8px}
+.gen-opc button{border:2px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;text-align:left;color:var(--txt)}
+.gen-opc button.on{border-color:var(--navy);background:var(--blue-l)}
+.gen-opc button b{color:var(--navy)}
+.gen-opc button small{display:block;color:var(--grey);font-size:13px}
+.dias{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.dias th,.dias td{padding:5px 4px;border-top:1px solid var(--line);text-align:right}
+.dias th:first-child,.dias td:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -205,6 +228,18 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <button class="btn" id="panMas" aria-label="Un panel más">+</button>
     </div>
     <p class="hint" id="panHint"></p>
+
+    <h3>4 · ¿Su casa tiene red eléctrica?</h3>
+    <div class="opts" id="optRed">
+      <button data-v="si">Sí, conectada a la red<small>Con empalme de la compañía</small></button>
+      <button data-v="no">No, casa sin red<small>Sin empalme de la compañía</small></button>
+    </div>
+
+    <h3>5 · ¿Tiene generador?</h3>
+    <div class="opts" id="optGen">
+      <button data-v="si">Sí, tengo generador<small>A bencina, diésel u otro</small></button>
+      <button data-v="no">No tengo<small>Puede agregarlo después</small></button>
+    </div>
 
     <div class="setup-res" id="setupRes"></div>
     <button class="btn primary setup-go" id="setupGo">Continuar al simulador</button>
@@ -258,7 +293,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         <text id="lLost" x="62" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#d6453d"></text>
 
         <!-- red -->
-        <g transform="translate(256,80)">
+        <g id="towerIcon" transform="translate(256,80)">
           <rect x="43" y="4" width="6" height="50" fill="#5b6672"/>
           <rect x="26" y="10" width="40" height="4" fill="#5b6672"/>
           <rect x="32" y="24" width="28" height="4" fill="#5b6672"/>
@@ -267,7 +302,16 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           <path d="M0,18 Q12,26 26,16 M66,16 Q80,26 92,18" stroke="#5b6672" fill="none" stroke-width="1.4"/>
           <g id="gridX" stroke="#d6453d" stroke-width="5" stroke-linecap="round" style="display:none"><path d="M26,2 L66,50 M66,2 L26,50"/></g>
         </g>
-        <text class="nlabel" x="302" y="148">Red</text>
+        <g id="genIcon" transform="translate(268,88)" style="display:none">
+          <rect x="0" y="8" width="68" height="36" rx="5" fill="#c9302c"/>
+          <rect x="6" y="14" width="26" height="18" rx="2" fill="#7a1d1a"/>
+          <path d="M10 18h18M10 23h18M10 28h18" stroke="#e36b67" stroke-width="2"/>
+          <circle cx="50" cy="24" r="8" fill="#f2f2f2"/><path d="M51 18l-5 7h4l-1 6 5-8h-4z" fill="#c9302c"/>
+          <rect x="4" y="44" width="10" height="6" fill="#333"/><rect x="54" y="44" width="10" height="6" fill="#333"/>
+          <rect x="20" y="2" width="28" height="6" rx="2" fill="#5b6672"/>
+          <g id="genSmoke" fill="#b9c4cf"><circle cx="62" cy="2" r="3"/><circle cx="66" cy="-4" r="2.5"/></g>
+        </g>
+        <text class="nlabel" id="lGridName" x="302" y="148">Red</text>
         <text class="nval" id="lGrid" x="302" y="162">0,0 kW</text>
 
         <!-- inversor -->
@@ -311,6 +355,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <div class="row" style="margin-top:10px">
         <button class="btn primary" id="btnPlay">Simular un día</button>
         <button class="btn warn" id="btnOutage">Cortar la luz</button>
+        <button class="btn ok" id="btnGenMain" hidden>Encender generador</button>
       </div>
       <div class="hint" id="outageHint">Puede cortar la luz en cualquier momento.</div>
 
@@ -322,6 +367,15 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
     <section class="card" id="controles">
       <h2>Simulación</h2>
+      <div class="row">
+        <label for="selDays">Días seguidos</label>
+        <select id="selDays">
+          <option value="1" selected>1 día</option>
+          <option value="3">3 días</option>
+          <option value="7">1 semana</option>
+        </select>
+      </div>
+      <p class="hint" style="margin:0">Con varios días, cada día parte con la batería que dejó el anterior.</p>
       <div class="row">
         <button class="btn" id="btnReset">Volver al inicio</button>
         <label for="selSpeed">Velocidad</label>
@@ -368,8 +422,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           <label>Sol de un día de invierno (kWh)<input type="number" id="eqPvI" step="0.5" min="0" inputmode="decimal"></label>
           <label>Potencia del inversor (kW)<input type="number" id="eqInv" step="0.5" min="1" inputmode="decimal"></label>
           <label>Carga máxima de la batería (kW)<input type="number" id="eqMaxChg" step="0.5" min="0.5" inputmode="decimal"></label>
-          <label>Carga desde la red (kW)<input type="number" id="eqGridChg" step="0.1" min="0.1" inputmode="decimal"></label>
-          <label>Tarifa ($ por kWh)<input type="number" id="eqTariff" step="1" min="0" inputmode="decimal"></label>
+          <label>Carga desde la red o el generador (kW)<input type="number" id="eqGridChg" step="0.1" min="0.1" inputmode="decimal"></label>
+          <label>Tarifa de la red o costo del generador ($ por kWh)<input type="number" id="eqTariff" step="1" min="0" inputmode="decimal"></label>
         </div>
         <p class="hint">Al cambiar el equipo, el día vuelve a empezar.</p>
         <h3>Consumo hora por hora</h3>
@@ -418,12 +472,33 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       </details>
     </section>
 
+    <section class="card" id="genCard" hidden>
+      <h2>Programar con generador</h2>
+      <p class="hint" style="margin:0 0 8px">¿Cómo se enciende su generador?</p>
+      <span class="seg" id="segGenMode"><button data-v="manual" class="on">A mano</button><button data-v="auto">Automático</button></span>
+      <div id="genBox" style="margin-top:10px"></div>
+      <div class="row"><button class="btn ok" id="btnGen">Encender generador</button></div>
+    </section>
+
     <section class="card" id="escenarios">
       <h2>Configuraciones recomendadas</h2>
       <p class="hint" style="margin:0">Toque una para cargarla en el inversor. Después pulse «Simular un día».</p>
       <div id="escBox"></div>
+      <div class="esc">
+        <b>Pruebas difíciles</b>
+        <p>Situaciones que conviene conocer antes de que pasen.</p>
+        <div class="two">
+          <button data-act="nublada">Semana nublada<small>Invierno, 7 días seguidos con poco sol</small></button>
+          <button data-act="pico">Todo a la vez<small>Estufa, hervidor y bomba juntos por 15 min</small></button>
+        </div>
+      </div>
     </section>
   </div>
+
+  <section class="card full" id="seguro">
+    <h2>Encender y apagar su sistema de forma segura</h2>
+    <div class="seg-grid" id="seguroBox"></div>
+  </section>
 
   <!-- ===== Resumen ===== -->
   <section class="card full" id="resumen">
@@ -433,7 +508,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     <p class="hint" style="margin:2px 0 8px">Línea verde: carga de la batería. Zona amarilla: sol. Franja roja: corte de luz.</p>
     <table class="tbl" id="resTable"></table>
     <ul class="tips" id="tips"></ul>
-    <div class="row"><button class="btn primary" id="btnAgain">Simular otra vez</button></div>
+    <div id="diasTabla"></div>
+    <div class="row"><button class="btn primary" id="btnNextDay">Seguir un día más</button><button class="btn" id="btnAgain">Simular otra vez</button></div>
   </section>
 </main>
 
@@ -492,6 +568,14 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     { id: 'mix-inv',  nombre: 'Mixto',           temporada: 'winter', p04: 'SBU', p05: 'OSO', p12: 60,  p13: 80 },
     { id: 'aho-ver',  nombre: 'Máximo ahorro',   temporada: 'summer', p04: 'SBU', p05: 'OSO', p12: 30,  p13: 95 },
     { id: 'aho-inv',  nombre: 'Máximo ahorro',   temporada: 'winter', p04: 'SBU', p05: 'OSO', p12: 30,  p13: 80 }
+  ];
+
+  /* Escenarios para casas sin red (la entrada AC es un generador que se enciende a mano). */
+  var SCENARIOS_OFF = [
+    { id: 'off-sol-ver', nombre: 'Solo paneles', temporada: 'summer', p04: 'SBU', p05: 'OSO', p12: 30, p13: 95 },
+    { id: 'off-sol-inv', nombre: 'Solo paneles', temporada: 'winter', p04: 'SBU', p05: 'OSO', p12: 30, p13: 80 },
+    { id: 'off-gen-ver', nombre: 'Con generador', temporada: 'summer', p04: 'SBU', p05: 'CSO', p12: 35, p13: 90 },
+    { id: 'off-gen-inv', nombre: 'Con generador', temporada: 'winter', p04: 'SBU', p05: 'CSO', p12: 40, p13: 80 }
   ];
 
   var RANGES = { p12: { min: 30, max: 90, step: 5 }, p13: { min: 35, max: 100, step: 5 } };
@@ -573,7 +657,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       acc: {
         gridKwh: 0, gridHouseKwh: 0, gridChargeKwh: 0,
         pvTotal: 0, pvUsed: 0, pvToHouse: 0, pvToBatt: 0, pvLost: 0,
-        battToHouse: 0, loadKwh: 0, unservedKwh: 0,
+        battToHouse: 0, loadKwh: 0, unservedKwh: 0, genHouse: 0, genCharge: 0,
         hBat: 0, hGrid: 0, hOutage: 0, hBlackout: 0,
         minSoc: set.soc0, soc0: set.soc0
       }
@@ -593,7 +677,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     }
     function r(x) { return Math.round(x); }
 
+    // De dónde viene la energía de la entrada AC: 'red' o 'gen' (generador). La interfaz lo cambia en vivo.
+    function src() { return set.acSrc || (set.offgrid ? 'gen' : 'red'); }
+    st.prevSrc = src();
     function sourceText() {
+      if (src() === 'gen') return 'El generador alimenta la casa y puede cargar la batería.';
       if (set.p04 === 'SBU') return st.mode === 'bat' ? 'La casa sigue usando la batería.' : 'La casa sigue usando la red.';
       if (set.p04 === 'SUB') return 'La casa usa los paneles y la red.';
       return 'La casa usa la red.';
@@ -603,19 +691,19 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       if (st.done) return st.flow;
       var h = st.t / 60;
       var pv = pvKw(cfg, set.season, set.cloudy, h);
-      var rawLoad = loadKw(set.shape, set.total, h);
-      var load = Math.min(rawLoad, cfg.invKw);
-      if (rawLoad > cfg.invKw && !st.flags.overload) {
-        st.flags.overload = true;
-        ev('warn', 'El consumo pasó de ' + cfg.invKw + ' kW, más de lo que soporta el inversor.');
-      }
+      // consumo de la casa + equipos extra encendidos a la vez (prueba de sobrecarga)
+      var rawLoad = loadKw(set.shape, set.total, h) + (set.spikeKw || 0);
+      var load = rawLoad;
+      var over = rawLoad > cfg.invKw;
       var gridUp = !!set.gridUp;
 
       /* --- cambios de red (corte / vuelta) --- */
       if (gridUp !== st.prevGridUp) {
         if (!gridUp) {
           st.outages.push([st.t, null]);
-          if (socPct() <= cfg.cutoff + 0.01 && pv < load) {
+          if (st.prevSrc === 'gen') {
+            ev('info', 'Se apagó el generador. ' + (pv >= load ? 'Los paneles alimentan la casa.' : 'La batería alimenta la casa.'));
+          } else if (socPct() <= cfg.cutoff + 0.01 && pv < load) {
             ev('alert', 'Se cortó la luz. La batería está en ' + r(socPct()) + ' % y no alcanza para la casa.');
           } else if (pv >= load) {
             ev('alert', 'Se cortó la luz. Los paneles están alimentando la casa.');
@@ -626,10 +714,23 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           var o = st.outages[st.outages.length - 1];
           if (o && o[1] === null) o[1] = st.t;
           var wasOff = st.off;
-          st.off = false; // con la red de vuelta, el inversor enciende y alimenta la casa desde la red
-          ev('good', 'Volvió la luz. ' + (wasOff ? 'El inversor volvió a encender y la casa tiene luz otra vez.' : sourceText()));
+          st.off = false; // con la red (o el generador) de vuelta, el inversor enciende y alimenta la casa
+          if (src() === 'gen') ev('good', 'Se encendió el generador. ' + (wasOff ? 'El inversor volvió a encender y la casa tiene luz otra vez.' : sourceText()));
+          else ev('good', 'Volvió la luz. ' + (wasOff ? 'El inversor volvió a encender y la casa tiene luz otra vez.' : sourceText()));
         }
         st.prevGridUp = gridUp;
+      } else if (gridUp && src() !== st.prevSrc) {
+        if (src() === 'red') ev('good', 'Volvió la luz. El generador se apaga y la casa vuelve a la red.');
+        else ev('info', 'Se encendió el generador.');
+      }
+      st.prevSrc = src();
+
+      /* --- aviso para encender el generador a mano --- */
+      if (set.hasGen && !set.genAuto && !gridUp && socPct() <= set.p12 && !st.flags.genHint) {
+        st.flags.genHint = true;
+        ev('warn', 'La batería llegó a ' + r(socPct()) + ' %. Es buen momento para encender el generador.');
+      } else if (st.flags.genHint && (gridUp || socPct() > set.p12 + 5)) {
+        st.flags.genHint = false;
       }
 
       /* --- SBU: cambio de modo con los programas 12 y 13 --- */
@@ -648,7 +749,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
             }
           } else if (gridUp) {
             ev('info', st.mode === 'grid'
-              ? 'La batería llegó a ' + r(p) + ' %. La casa pasó a la red.'
+              ? 'La batería llegó a ' + r(p) + ' %. La casa pasó ' + (src() === 'gen' ? 'al generador.' : 'a la red.')
               : 'La batería subió a ' + r(p) + ' %. La casa volvió a usar la batería.');
           }
         }
@@ -660,7 +761,25 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       function charge(kw) { var k = Math.max(0, Math.min(kw, chargeCap)); chargeCap -= k; return k; }
       var availBattKw = Math.max(0, (st.soc - cutoffKwh) / dt); // potencia máxima que se puede sacar hasta el 25 %
 
-      if (!gridUp) {
+      if (!over && st.flags.overload) {
+        st.flags.overload = false;
+        ev('good', 'El consumo bajó. ' + (gridUp ? 'El inversor vuelve a trabajar normal.' : 'El inversor volvió a dar luz.'));
+      }
+      if (over) {
+        /* ---- SOBRECARGA ----
+           SUPUESTO (por verificar): con red o generador presente, el inversor pasa la casa a esa entrada (bypass);
+           sin entrada AC, corta la salida mientras dure el exceso. */
+        if (!st.flags.overload) {
+          st.flags.overload = true;
+          var kw = String(Math.round(rawLoad * 10) / 10).replace('.', ',');
+          ev('alert', 'La casa pidió ' + kw + ' kW, más de los ' + cfg.invKw + ' kW que da el inversor. ' +
+            (gridUp ? 'Mientras dure, ' + (src() === 'gen' ? 'el generador' : 'la red') + ' alimenta la casa directo.'
+                    : 'El inversor cortó la luz para protegerse. Apague los equipos grandes.'));
+        }
+        if (gridUp) gH = rawLoad; else served = false;
+        pvB = charge(pv);
+        lost = pv - pvB;
+      } else if (!gridUp) {
         /* ---- CORTE DE LUZ ---- */
         if (st.off) {
           pvB = charge(pv);
@@ -735,6 +854,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       a.gridKwh += (gH + gB) * dt;
       a.gridHouseKwh += gH * dt;
       a.gridChargeKwh += gB * dt;
+      if (src() === 'gen') { a.genHouse += gH * dt; a.genCharge += gB * dt; }
       a.pvTotal += pv * dt;
       a.pvToHouse += pvH * dt;
       a.pvToBatt += pvB * dt;
@@ -759,10 +879,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       }
       if (gB > 0.01 && !st.flags.gridChg) {
         st.flags.gridChg = true;
-        if (++st.gridChgEvents <= 6) ev('info', 'La red empezó a cargar la batería (' + r(pct) + ' %).');
+        if (++st.gridChgEvents <= 6) ev('info', (src() === 'gen' ? 'El generador' : 'La red') + ' empezó a cargar la batería (' + r(pct) + ' %).');
       } else if (gB <= 0.01 && st.flags.gridChg) {
         st.flags.gridChg = false;
-        if (st.gridChgEvents <= 6) ev('info', 'La red dejó de cargar la batería (' + r(pct) + ' %).');
+        if (st.gridChgEvents <= 6) ev('info', (src() === 'gen' ? 'El generador' : 'La red') + ' dejó de cargar la batería (' + r(pct) + ' %).');
       }
 
       /* --- historial para el gráfico (cada 5 minutos) --- */
@@ -785,10 +905,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     function summary(tariff) {
       var a = st.acc;
       return {
-        gridKwh: a.gridKwh,
-        gridHouseKwh: a.gridHouseKwh,
-        gridChargeKwh: a.gridChargeKwh,
-        cost: a.gridKwh * tariff,
+        gridKwh: a.gridKwh - a.genHouse - a.genCharge,
+        gridHouseKwh: a.gridHouseKwh - a.genHouse,
+        gridChargeKwh: a.gridChargeKwh - a.genCharge,
+        genKwh: a.genHouse + a.genCharge, genHouseKwh: a.genHouse, genChargeKwh: a.genCharge,
+        cost: (a.gridKwh - a.genHouse - a.genCharge) * tariff,
         pvTotal: a.pvTotal,
         pvUsed: a.pvUsed,
         pvLost: a.pvLost,
@@ -821,7 +942,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
   var API = {
     DEFAULT_CFG: DEFAULT_CFG, DEFAULT_SHAPE: DEFAULT_SHAPE, PRESETS_LOAD: PRESETS_LOAD,
-    SCENARIOS: SCENARIOS, RANGES: RANGES,
+    SCENARIOS: SCENARIOS, SCENARIOS_OFF: SCENARIOS_OFF, RANGES: RANGES,
     pvKw: pvKw, loadKw: loadKw, hhmm: hhmm, validate: validate,
     createSim: createSim, runDay: runDay
   };
@@ -884,10 +1005,23 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     panelW: 585, minPan: 4,
     solPorKwp: { summer: 17 / 3.48, winter: 5 / 3.48 }   // kWh por kWp en un día despejado (Biobío)
   };
-  var inst = { inv: '6', bat: 8.75, n: 6 };
+  var inst = { inv: '6', bat: 8.75, n: 6, red: true, gen: false, genMode: 'manual' };
+  var gridLive = true, genOn = false;          // red de la compañía presente / generador encendido
+  var daysTarget = 1, dayN = 1, dias = [];    // simulación de varios días
+  var picoHasta = -1;                          // minuto en que terminan los equipos extra
   var LS_KEY = 'survolt-sim-instalacion';
 
   function $(id) { return document.getElementById(id); }
+  // La entrada AC del inversor recibe la red o, si no hay red, el generador encendido.
+  function updateAC() {
+    if (set.offgrid) gridLive = false;
+    if (!inst.gen) genOn = false;
+    set.gridUp = gridLive || genOn;
+    set.acSrc = gridLive ? 'red' : 'gen';
+    set.hasGen = inst.gen;
+    set.genAuto = inst.gen && inst.genMode === 'auto';
+  }
+  function genVisible() { return inst.gen && (set.offgrid || !gridLive); }
   function nf(x, d) { return Number(x).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function kwh(x) { return Number(x).toLocaleString('es-CL', { maximumFractionDigits: 2 }); }
   function money(x) { return '$' + Math.round(x).toLocaleString('es-CL'); }
@@ -901,8 +1035,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
   /* ---------- Reinicio ---------- */
   function resetSim() {
-    running = false; carry = 0; shownEv = 0;
-    set.gridUp = true;
+    running = false; carry = 0; shownEv = 0; dayN = 1; dias = []; set.spikeKw = 0; picoHasta = -1;
+    try { daysTarget = parseInt($('selDays').value, 10) || 1; } catch (e) { daysTarget = 1; }
+    gridLive = !set.offgrid; genOn = false; updateAC();
     sim = E.createSim(cfg, set);
     $('msgs').innerHTML = '<li class="vacio">Aquí aparecerán los avisos mientras corre la simulación.</li>';
     $('resumen').classList.remove('on');
@@ -958,6 +1093,19 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
 
   function explainValue(p, v) {
+    if (set.offgrid) {
+      var OFFD = {
+        SBU: 'Primero usa los paneles, después la batería y, si está encendido, el generador. Es la opción recomendada sin red.',
+        SUB: 'Primero paneles, después el generador. Sin red no conviene: si el generador está apagado, igual se gasta la batería.',
+        UTI: 'Usa el generador primero. Sin red no conviene: solo tiene sentido con el generador encendido.',
+        OSO: 'Solo los paneles cargan la batería. El generador nunca la carga.',
+        CSO: 'Los paneles cargan primero. Cuando no hay sol, la carga el generador si está encendido.',
+        SNU: 'Los paneles y el generador cargan la batería al mismo tiempo.'
+      };
+      if (p === '04' || p === '05') return '<b>' + v + ':</b> ' + OFFD[v];
+      if (p === '12') return inst.gen ? 'Cuando la batería baje a ' + v + ' %, el inversor pasa al generador. Ese es el momento de encenderlo.' : 'Sin red ni generador, el 12 casi no actúa: la casa sigue con la batería hasta el 25 %.';
+      return inst.gen ? 'Cuando la batería suba a ' + v + ' %, el inversor vuelve a la batería. Ya puede apagar el generador.' : 'Sin red ni generador, el 13 casi no actúa.';
+    }
     if (p === '04' || p === '05') return '<b>' + v + ':</b> ' + DESC[v];
     var extra = set.p04 !== 'SBU' ? ' Ahora no actúa, porque el programa 04 no está en SBU.' : '';
     if (p === '12') return 'Cuando la batería baje a ' + v + ' %, la casa pasa a la red. Solo actúa con el 04 en SBU.' + extra;
@@ -967,7 +1115,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   function modeLabel() {
     if (!sim) return '';
     if (sim.st.off) return 'Sin luz';
-    if (!set.gridUp) return 'Modo batería';
+    if (!gridLive) return genOn ? 'Con generador' : 'Modo batería';
     if (set.p04 === 'SBU') return sim.st.mode === 'bat' ? 'Modo batería' : 'Modo red';
     if (set.p04 === 'SUB') return 'Paneles y red';
     return 'Modo red';
@@ -1011,6 +1159,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     renderRuleWarning();
     renderEscenarios();
     renderLegend();
+    renderGen();
     render();
   }
 
@@ -1026,7 +1175,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var rows = [
       ['04 · Fuente de la casa', set.p04],
       ['05 · Carga de la batería', set.p05],
-      ['12 · Pasa a la red', set.p12 + ' %' + (act ? '' : ' (no actúa)')],
+      ['12 · Pasa a ' + (set.offgrid ? (inst.gen ? 'generador' : 'red (no actúa)') : 'la red'), set.p12 + ' %' + (act ? '' : ' (no actúa)')],
       ['13 · Vuelve a la batería', set.p13 + ' %' + (act ? '' : ' (no actúa)')],
       ['11 · Corte por batería baja', cfg.cutoff + ' % (fijo)']
     ];
@@ -1047,11 +1196,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   /* ---------- Escenarios ---------- */
   function renderEscenarios() {
     var groups = {};
-    E.SCENARIOS.forEach(function (s) { (groups[s.nombre] = groups[s.nombre] || []).push(s); });
+    (set.offgrid ? E.SCENARIOS_OFF : E.SCENARIOS).filter(function (s) { return inst.gen || s.nombre !== 'Con generador'; }).forEach(function (s) { (groups[s.nombre] = groups[s.nombre] || []).push(s); });
     var txt = {
       'Máximo respaldo': 'La batería se guarda para cuando se corte la luz. La casa usa los paneles y la red.',
       'Mixto': 'La casa usa la batería en la noche, pero guarda una parte para los cortes de luz.',
-      'Máximo ahorro': 'La casa gasta la batería hasta el 30 % para comprar lo menos posible a la red.'
+      'Máximo ahorro': 'La casa gasta la batería hasta el 30 % para comprar lo menos posible a la red.',
+      'Solo paneles': 'Casa sin red ni generador. La batería se usa hasta el 30 % y el resto queda de reserva.',
+      'Con generador': 'Cuando la batería llega al 12, se enciende el generador y carga la batería hasta el 13.'
     };
     var html = '';
     Object.keys(groups).forEach(function (n) {
@@ -1071,7 +1222,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     return true;
   }
   function loadScenario(id) {
-    var s = E.SCENARIOS.filter(function (x) { return x.id === id; })[0];
+    var s = E.SCENARIOS.concat(E.SCENARIOS_OFF).filter(function (x) { return x.id === id; })[0];
     if (!s) return;
     set.p04 = s.p04; set.p05 = s.p05;
     if (s.p12) { set.p12 = s.p12; set.p13 = s.p13; }
@@ -1143,7 +1294,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var cut = cfg.cutoff, h = '';
     h += '<div><span class="chip c-prot"></span><span><b>Protección</b> (bajo ' + cut + ' %): el inversor se apaga para cuidar la batería. Es el programa 11 y no se puede cambiar.</span></div>';
     if (set.p04 === 'SBU') {
-      h += '<div><span class="chip c-res"></span><span><b>Reserva para cortes</b> (de ' + cut + ' % a ' + set.p12 + ' %): se guarda para cuando se corte la luz.</span></div>';
+      h += '<div><span class="chip c-res"></span><span><b>' + (set.offgrid ? 'Reserva' : 'Reserva para cortes') + '</b> (de ' + cut + ' % a ' + set.p12 + ' %): ' + (set.offgrid ? 'queda guardada mientras enciende el generador o hasta que vuelva el sol.' : 'se guarda para cuando se corte la luz.') + '</span></div>';
       h += '<div><span class="chip c-uso"></span><span><b>Uso de cada noche</b> (de ' + set.p12 + ' % a ' + set.p13 + ' %): es lo que la casa gasta de la batería.</span></div>';
       h += '<div><span class="chip c-top"></span><span>Sobre el ' + set.p13 + ' %: la batería ya está cargada y vuelve a usarse.</span></div>';
     } else {
@@ -1169,7 +1320,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var st = sim.st, fl = st.flow, tMin = st.t;
     // reloj
     $('clock').textContent = E.hhmm(tMin);
-    $('clockSub').textContent = (set.season === 'summer' ? 'Verano' : 'Invierno') + ' · ' + (set.cloudy ? 'Día nublado' : 'Día despejado');
+    $('clockSub').textContent = (daysTarget > 1 ? 'Día ' + dayN + ' de ' + daysTarget + ' · ' : '') + (set.season === 'summer' ? 'Verano' : 'Invierno') + ' · ' + (set.cloudy ? 'Día nublado' : 'Día despejado') + (set.offgrid ? ' · Casa sin red' : '');
     renderSky(tMin);
     var pct = sim.socPct();
     renderBattery(pct);
@@ -1182,17 +1333,23 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     setFlow('fHouse', fl.served ? fl.load : 0, false);
     setFlow('fBatt', Math.abs(battNet), battNet < 0);
     $('lPv').textContent = nf(fl.pv, 1) + ' kW';
-    $('lGrid').textContent = set.gridUp ? nf(gridIn, 1) + ' kW' : 'Sin luz';
+    var verGen = genVisible(), sinNada = set.offgrid && !inst.gen;
+    $('lGridName').textContent = verGen ? 'Generador' : (sinNada ? 'Sin red' : 'Red');
+    $('lGrid').textContent = set.gridUp ? nf(gridIn, 1) + ' kW' : (verGen ? 'Apagado' : (sinNada ? '' : 'Sin luz'));
+    $('towerIcon').style.display = verGen || sinNada ? 'none' : '';
+    $('genIcon').style.display = verGen ? '' : 'none';
+    $('genSmoke').style.display = verGen && genOn ? '' : 'none';
     $('lHouse').textContent = nf(fl.served ? fl.load : 0, 1) + ' kW';
     $('lBatt').textContent = (battNet > 0.02 ? 'Carga ' : battNet < -0.02 ? 'Descarga ' : '') + nf(Math.abs(battNet), 1) + ' kW';
     $('lLost').textContent = fl.lost > 0.05 ? 'Sol perdido ' + nf(fl.lost, 1) + ' kW' : '';
-    $('gridX').style.display = set.gridUp ? 'none' : '';
+    $('gridX').style.display = gridLive || set.offgrid ? 'none' : '';
     var dark = !fl.served && st.t > 0;
     $('houseDark').setAttribute('opacity', dark ? '0.7' : '0');
     $('win1').setAttribute('fill', dark ? '#4a5560' : '#ffd34d');
     $('win2').setAttribute('fill', dark ? '#4a5560' : '#ffd34d');
     $('blackTxt').style.display = dark ? '' : 'none';
     $('invMode').textContent = modeLabel();
+    if (set.offgrid && $('genPct')) $('genPct').textContent = Math.round(pct);
 
     // estado en palabras
     var est = $('estado'), txt;
@@ -1206,19 +1363,21 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var src = [];
       if (fl.pvH > 0.02) src.push('paneles');
       if (fl.bH > 0.02) src.push('batería');
-      if (fl.gH > 0.02) src.push('red');
+      if (fl.gH > 0.02) src.push(gridLive ? 'red' : 'generador');
       txt = 'La casa usa: ' + (src.length ? src.join(' + ') : 'nada por ahora') + '. ';
-      if (battNet > 0.02) txt += 'La batería se está cargando' + (fl.gB > 0.02 && fl.pvB > 0.02 ? ' con paneles y red.' : fl.gB > 0.02 ? ' con la red.' : ' con los paneles.');
+      var F = gridLive ? 'red' : 'generador';
+      if (battNet > 0.02) txt += 'La batería se está cargando' + (fl.gB > 0.02 && fl.pvB > 0.02 ? ' con paneles y ' + F + '.' : fl.gB > 0.02 ? (gridLive ? ' con la red.' : ' con el generador.') : ' con los paneles.');
       else if (battNet < -0.02) txt += 'La batería se está descargando.';
       else txt += 'La batería está en reposo.';
-      if (!set.gridUp) { txt = 'Sin luz de la red. ' + txt; est.classList.add('alerta'); } else est.classList.remove('alerta');
+      if (set.offgrid) { if (genOn) txt = 'Generador encendido. ' + txt; est.classList.remove('alerta'); }
+      else if (!gridLive) { txt = 'Sin luz de la red. ' + (genOn ? 'Generador encendido. ' : '') + txt; est.classList.toggle('alerta', !genOn); } else est.classList.remove('alerta');
     }
     est.textContent = txt;
 
     // mensajes nuevos
     var evs = st.events, box = $('msgs');
     if (evs.length > shownEv) {
-      if (shownEv === 0) box.innerHTML = '';
+      if (shownEv === 0 && dayN === 1) box.innerHTML = '';
       for (; shownEv < evs.length; shownEv++) {
         var e = evs[shownEv], li = document.createElement('li');
         li.className = e.kind;
@@ -1229,16 +1388,90 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (lcd.screen === 'home') lcdRender();
   }
 
+  /* ---------- Programar con generador (casas sin red) ---------- */
+  function renderGen() {
+    var card = $('genCard');
+    card.hidden = !inst.gen;
+    if (!inst.gen) return;
+    Array.prototype.forEach.call($('segGenMode').children, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === inst.genMode); });
+    var auto = inst.genMode === 'auto';
+    var pct = sim ? Math.round(sim.socPct()) : set.soc0;
+    var amp = Math.round(cfg.gridChargeKw * 1000 / 51.2);
+    var horas = Math.max(0, (set.p13 - set.p12) / 100 * cfg.battKwh / (cfg.gridChargeKw * cfg.eff));
+    var rojo = function (t) { return ' <b style="color:#a1271f">' + t + '</b>'; };
+    var h = '<div id="genEstado" class="gen-estado ' + (genOn ? 'on' : '') + '">' + (genOn ? 'Generador encendido' : 'Generador apagado') +
+      (auto ? ' (automático)' : '') + ' · batería en <span id="genPct">' + pct + '</span> %</div>';
+    if (!set.offgrid) h += '<p class="hint" style="margin:0 0 6px">Con red, el generador se usa solo durante un corte de luz y debe conectarse con un conmutador o transferencia, para que nunca queden la red y el generador conectados a la vez.</p>';
+
+    h += '<div class="gen-sub"><b>Lo que usted maneja</b></div><ol class="gen-pasos">';
+    h += '<li><b>04 en SBU</b>: la casa usa paneles y batería, y el generador solo cuando hace falta.' + (set.p04 !== 'SBU' ? rojo('Ahora está en ' + set.p04 + '.') : '') + '</li>';
+    if (auto) {
+      h += '<li><b>12 en ' + set.p12 + ' %</b>: al llegar aquí, el inversor <b>enciende el generador</b> por el contacto seco.</li>';
+      h += '<li><b>13 en ' + set.p13 + ' %</b>: al llegar aquí, el inversor <b>apaga el generador</b>.</li>';
+    } else {
+      h += '<li><b>12 en ' + set.p12 + ' %</b>: cuando la batería llegue aquí, <b>encienda el generador</b>.</li>';
+      h += '<li><b>13 en ' + set.p13 + ' %</b>: cuando llegue aquí, ya puede <b>apagarlo</b>.</li>';
+    }
+    h += '<li>Cargar del ' + set.p12 + ' % al ' + set.p13 + ' % toma cerca de <b>' + hours(horas) + '</b> de generador (con ' + nf(cfg.gridChargeKw, 1) + ' kW, unos ' + amp + ' A).</li></ol>';
+
+    h += '<div class="gen-sub"><b>Cómo carga la batería el generador (programa 05)</b><br><span class="hint">Si una opción no le funciona, pruebe la siguiente.</span></div><div class="gen-opc">';
+    var opc = [
+      ['CSO', 'Opción 1 · CSO (recomendada)', 'El generador carga solo cuando no hay sol. Es la más segura: evita cargar con paneles y generador a la vez.'],
+      ['SNU', 'Opción 2 · SNU', 'Paneles y generador cargan juntos, así carga más rápido. Si el inversor marca error al cargar con ambos, vuelva a CSO.'],
+      ['OSO', 'Opción 3 · OSO', 'El generador solo alimenta la casa y no carga la batería. Úsela si las otras dos dan problemas.']
+    ];
+    opc.forEach(function (o) { h += '<button data-p05="' + o[0] + '" class="' + (set.p05 === o[0] ? 'on' : '') + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; });
+    h += '</div>';
+
+    h += '<div class="gen-sub"><b>Lo que deja configurado el instalador</b></div><ul class="gen-pasos">';
+    h += '<li>Entrada de alterna en <b>rango amplio</b> (APL), porque el voltaje y la frecuencia de un generador no son tan estables como los de la red.</li>';
+    h += '<li><b>Corriente de carga desde la red o el generador</b> (programa 07) baja, por ejemplo 10 A, para no forzar el generador.</li>';
+    if (auto) h += '<li><b>Contacto seco</b> del inversor cableado a la partida del generador. El generador necesita partida eléctrica o un módulo de arranque automático.</li>';
+    h += '</ul>';
+    if (auto) h += '<p class="hint">Supuesto por verificar: que su modelo traiga contacto seco y que lo maneje con los programas 12 y 13. Confírmelo con SurVolt antes de instalarlo.</p>';
+    h += '<p class="hint">Antes de encender el generador, revise el combustible y déjelo en un lugar ventilado, lejos de ventanas.</p>';
+    $('genBox').innerHTML = h;
+    $('btnGen').hidden = auto;
+  }
+
+  /* ---------- Encender y apagar el sistema de forma segura ---------- */
+  function renderSeguro() {
+    var ac = set.offgrid ? (inst.gen ? 'del generador' : null) : (inst.gen ? 'de la red y del generador' : 'de la red');
+    var apagar = ['<b>Paneles:</b> baje el interruptor de los paneles (corriente continua).<small>Van primero para que el inversor no quede recibiendo el voltaje de los paneles sin la batería.</small>'];
+    if (ac) apagar.push('<b>Entrada ' + ac + ':</b> baje el automático de entrada al inversor.');
+    apagar.push('<b>Inversor:</b> apáguelo con su botón o interruptor.<small>Espere que la pantalla se apague.</small>');
+    apagar.push('<b>Batería:</b> apáguela al final, con su botón o interruptor.');
+    var encender = ['<b>Batería:</b> enciéndala primero.<small>Espere unos segundos a que encienda su pantalla o luz.</small>',
+      '<b>Inversor:</b> enciéndalo y espere que entregue energía a la casa.'];
+    if (ac) encender.push('<b>Entrada ' + ac + ':</b> suba el automático de entrada al inversor.');
+    encender.push('<b>Paneles:</b> suba el interruptor de los paneles al final.<small>Así, cuando llega el voltaje de los paneles, el inversor ya tiene la batería conectada.</small>');
+    var li = function (a) { return a.map(function (x) { return '<li>' + x + '</li>'; }).join(''); };
+    $('seguroBox').innerHTML =
+      '<div class="paso-box"><h3>Para apagar</h3><ol>' + li(apagar) + '</ol></div>' +
+      '<div class="paso-box"><h3>Para encender</h3><ol>' + li(encender) + '</ol></div>' +
+      '<div class="ojo" style="grid-column:1/-1"><b>Importante:</b> nunca encienda los paneles con la batería apagada. No deje la batería apagada por semanas: se descarga sola y después cuesta que vuelva a encender. Si algo no responde, o el inversor muestra un error, no siga probando: llame a SurVolt.</div>';
+  }
+
   /* ---------- Botones de simulación ---------- */
   function syncButtons() {
     var b = $('btnPlay');
     if (sim.done) b.textContent = 'Simular otra vez';
     else if (running) b.textContent = 'Pausar';
-    else b.textContent = sim.t > 0 ? 'Continuar' : 'Simular un día';
-    var o = $('btnOutage');
-    o.textContent = set.gridUp ? 'Cortar la luz' : 'Volver a dar la luz';
-    o.className = 'btn ' + (set.gridUp ? 'warn' : 'ok');
-    $('outageHint').textContent = set.gridUp ? 'Puede cortar la luz en cualquier momento.' : 'La luz está cortada.';
+    else b.textContent = sim.t > 0 ? 'Continuar' : (daysTarget > 1 ? 'Simular ' + (daysTarget === 7 ? 'una semana' : daysTarget + ' días') : 'Simular un día');
+    var o = $('btnOutage'), g = $('btnGenMain'), auto = inst.genMode === 'auto';
+    o.hidden = set.offgrid;
+    o.textContent = gridLive ? 'Cortar la luz' : 'Volver a dar la luz';
+    o.className = 'btn ' + (gridLive ? 'warn' : 'ok');
+    var gt = genOn ? 'Apagar generador' : 'Encender generador', gc = 'btn ' + (genOn ? 'warn' : 'ok');
+    g.hidden = !genVisible() || auto;
+    g.textContent = gt; g.className = gc;
+    $('btnGen').textContent = gt; $('btnGen').className = gc;
+    var hint;
+    if (set.offgrid) hint = !inst.gen ? 'Casa sin red: depende solo de paneles y batería.' : (auto ? 'El generador se enciende y apaga solo.' : (genOn ? 'El generador está encendido.' : 'Encienda el generador cuando la batería esté baja.'));
+    else if (gridLive) hint = 'Puede cortar la luz en cualquier momento.';
+    else hint = 'La luz está cortada.' + (inst.gen ? (auto ? ' El generador se enciende solo si la batería baja.' : ' Puede encender el generador.') : '');
+    $('outageHint').textContent = hint;
+    renderGen();
   }
 
   function togglePlay() {
@@ -1246,6 +1479,28 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     running = !running;
     if (running) { lastTs = 0; requestAnimationFrame(loop); }
     syncButtons();
+  }
+
+  // Generador automático (contacto seco): enciende al llegar al 12 y apaga al llegar al 13.
+  // SUPUESTO (por verificar): el contacto seco del inversor sigue los programas 12 y 13.
+  function autoGen() {
+    if (!(inst.gen && inst.genMode === 'auto' && (set.offgrid || !gridLive))) return;
+    var p = sim.socPct(), antes = genOn;
+    if (!genOn && p <= set.p12) genOn = true;
+    else if (genOn && p >= set.p13) genOn = false;
+    if (genOn !== antes) { updateAC(); syncButtons(); }
+  }
+
+  // Un día más: la batería parte donde quedó el día anterior y se mantiene el estado de la red y el generador.
+  function nextDay() {
+    set.soc0 = clamp(sim.socPct(), 0, 100);
+    set.spikeKw = 0;
+    dayN++;
+    sim = E.createSim(cfg, set);
+    shownEv = 0;
+    var li = document.createElement('li'); li.className = 'good';
+    li.innerHTML = '<span class="h">Día ' + dayN + '</span>Empieza un nuevo día con la batería en ' + Math.round(set.soc0) + ' %.';
+    var box = $('msgs'); box.insertBefore(li, box.firstChild);
   }
 
   function loop(ts) {
@@ -1256,9 +1511,14 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     carry += speed * dt;
     var n = Math.floor(carry);
     carry -= n;
-    for (var i = 0; i < n && !sim.done; i++) sim.step();
+    for (var i = 0; i < n && !sim.done; i++) {
+      if (set.spikeKw && sim.t >= picoHasta) set.spikeKw = 0;
+      autoGen(); sim.step();
+    }
     render();
     if (sim.done) {
+      dias.push(sim.summary(tariff));
+      if (dayN < daysTarget) { nextDay(); requestAnimationFrame(loop); return; }
       running = false;
       syncButtons();
       showSummary();
@@ -1268,11 +1528,31 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
 
   /* ---------- Resumen ---------- */
+  function sumaDias(list) {
+    var t = {}, keys = ['gridKwh','gridHouseKwh','gridChargeKwh','genKwh','genHouseKwh','genChargeKwh','cost','pvTotal','pvUsed','pvLost','hBat','hGrid','hOutage','hBlackout','loadKwh','unservedKwh','battToHouse'];
+    keys.forEach(function (k) { t[k] = list.reduce(function (a, d) { return a + (d[k] || 0); }, 0); });
+    t.minSoc = Math.min.apply(null, list.map(function (d) { return d.minSoc; }));
+    t.finalSoc = list[list.length - 1].finalSoc; t.soc0 = list[0].soc0;
+    return t;
+  }
   function showSummary() {
-    var s = sim.summary(tariff);
+    if (!dias.length) dias.push(sim.summary(tariff));
+    var s = sumaDias(dias), nd = dias.length;
+    $('resumen').querySelector('h2').textContent = nd > 1 ? 'Resumen de ' + nd + ' días' : 'Resumen del día';
+    var td = '';
+    if (nd > 1) {
+      td = '<table class="dias"><tr><th>Día</th><th>Batería mín.</th><th>Al final</th><th>' + (set.offgrid ? 'Generador' : 'Red') + '</th><th>Sin luz</th></tr>';
+      dias.forEach(function (d, i) {
+        td += '<tr><td>Día ' + (i + 1) + '</td><td>' + nf(d.minSoc, 0) + ' %</td><td>' + nf(d.finalSoc, 0) + ' %</td><td>' + nf(set.offgrid ? d.genKwh : d.gridKwh, 1) + ' kWh</td><td>' + hours(d.hBlackout) + '</td></tr>';
+      });
+      td += '</table><p class="hint" style="margin:0">El gráfico muestra el último día.</p>';
+    }
+    $('diasTabla').innerHTML = td;
     var k = [
-      { c: s.gridKwh < 0.05 ? 'g' : '', v: nf(s.gridKwh, 1) + ' kWh', l: 'Comprados a la red' },
-      { c: '', v: money(s.cost), l: 'Costo estimado (' + money(tariff) + ' por kWh)' },
+      set.offgrid ? { c: s.genKwh < 0.05 ? 'g' : '', v: nf(s.genKwh, 1) + ' kWh', l: 'Energía del generador' }
+                  : { c: s.gridKwh < 0.05 ? 'g' : '', v: nf(s.gridKwh, 1) + ' kWh', l: 'Comprados a la red' },
+      set.offgrid ? { c: s.hBlackout > 0.05 ? 'r' : 'g', v: hours(s.hBlackout), l: 'Horas sin luz en la casa' }
+                  : { c: '', v: money(s.cost), l: 'Costo estimado (' + money(tariff) + ' por kWh)' },
       { c: 'g', v: nf(s.pvUsed, 1) + ' kWh', l: 'Sol aprovechado' },
       { c: s.pvLost > 0.5 ? 'a' : '', v: nf(s.pvLost, 1) + ' kWh', l: 'Sol perdido (batería llena)' }
     ];
@@ -1281,28 +1561,40 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     }).join('');
 
     var rows = [
-      ['Sol producido en el día', nf(s.pvTotal, 1) + ' kWh'],
+      ['Sol producido' + (nd > 1 ? ' en ' + nd + ' días' : ' en el día'), nf(s.pvTotal, 1) + ' kWh'],
       ['Batería: nivel mínimo', nf(s.minSoc, 0) + ' %'],
-      ['Batería: nivel al terminar el día', nf(s.finalSoc, 0) + ' %'],
+      ['Batería: nivel al terminar' + (nd > 1 ? ' el último día' : ' el día'), nf(s.finalSoc, 0) + ' %'],
       ['Horas alimentando la casa con la batería', hours(s.hBat)],
-      ['Horas alimentando la casa con la red', hours(s.hGrid)],
-      ['Comprado a la red para la casa', nf(s.gridHouseKwh, 1) + ' kWh'],
-      ['Comprado a la red para cargar la batería', nf(s.gridChargeKwh, 1) + ' kWh']
+      ['Horas alimentando la casa con ' + (set.offgrid ? 'el generador' : (inst.gen ? 'la red o el generador' : 'la red')), hours(s.hGrid)],
     ];
-    if (s.hOutage > 0) {
+    if (!set.offgrid) {
+      rows.push(['Comprado a la red para la casa', nf(s.gridHouseKwh, 1) + ' kWh']);
+      rows.push(['Comprado a la red para cargar la batería', nf(s.gridChargeKwh, 1) + ' kWh']);
+    }
+    if (inst.gen) {
+      rows.push(['Generador para la casa', nf(s.genHouseKwh, 1) + ' kWh']);
+      rows.push(['Generador para cargar la batería', nf(s.genChargeKwh, 1) + ' kWh']);
+    }
+    if (set.offgrid) {
+      rows.push(['Horas sin luz en la casa', hours(s.hBlackout)]);
+    } else if (s.hOutage > 0) {
       rows.push(['Horas con la luz cortada', hours(s.hOutage)]);
       rows.push(['Horas sin luz en la casa durante el corte', hours(s.hBlackout)]);
     }
     $('resTable').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
 
     var tips = [];
-    if (s.hBlackout > 0.05) tips.push('La batería llegó al ' + cfg.cutoff + ' % durante el corte y la casa estuvo ' + hours(s.hBlackout) + ' sin luz. Para tener más respaldo, pruebe SUB, o con SBU suba el programa 12.');
-    else if (s.hOutage > 0.05) tips.push('Durante el corte la casa no se quedó sin luz.');
+    if (set.offgrid && s.hBlackout > 0.05) tips.push('La batería llegó al ' + cfg.cutoff + ' % y la casa estuvo ' + hours(s.hBlackout) + ' sin luz. ' + (inst.gen ? 'Encienda el generador cuando la batería llegue al ' + set.p12 + ' % (programa 12), o gaste menos en la noche.' : 'Gaste menos en la noche, o considere más batería, más paneles o un generador de respaldo.'));
+    else if (s.hBlackout > 0.05) tips.push('La batería llegó al ' + cfg.cutoff + ' % durante el corte y la casa estuvo ' + hours(s.hBlackout) + ' sin luz. Para tener más respaldo, pruebe SUB, o con SBU suba el programa 12.');
+    else if (!set.offgrid && s.hOutage > 0.05) tips.push('Durante el corte la casa no se quedó sin luz.');
     if (s.pvLost > 0.5) {
       if (set.p04 === 'SBU') tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Para aprovecharlos, deje que la casa gaste más batería en la noche (programa 12 más bajo).');
       else tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Con ' + set.p04 + ' la batería casi no se usa de noche. Con SBU la casa gasta batería y deja espacio para el sol del día siguiente.');
     }
-    if (s.gridKwh < 0.05) tips.push('Hoy no compró nada a la red.');
+    if (!set.offgrid && s.gridKwh < 0.05) tips.push(nd > 1 ? 'En estos días no compró nada a la red.' : 'Hoy no compró nada a la red.');
+    if (inst.gen && set.offgrid && s.genKwh < 0.05) tips.push('No usó el generador.');
+    if (nd > 1 && s.finalSoc < s.soc0 - 10) tips.push('La batería terminó más baja de lo que empezó (' + nf(s.soc0, 0) + ' % → ' + nf(s.finalSoc, 0) + ' %). Si los días siguen así, la casa gasta más de lo que el sol repone.');
+    if (inst.gen && s.genKwh > 0.05 && set.p05 === 'OSO') tips.push('Con el programa 05 en OSO, el generador alimentó la casa pero no cargó la batería. Para cargarla, use CSO o SNU.');
     if (set.p04 === 'SBU' && sim.st.switches > 8) tips.push('El inversor estuvo saltando entre la red y la batería. Revise que el programa 12 sea menor que el 13.');
     $('tips').innerHTML = tips.map(function (t) { return '<li>' + t + '</li>'; }).join('');
 
@@ -1406,6 +1698,21 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('sel12').addEventListener('change', function () { set.p12 = parseInt(this.value, 10); afterProgramChange(); lcdRender(); });
     $('sel13').addEventListener('change', function () { set.p13 = parseInt(this.value, 10); afterProgramChange(); lcdRender(); });
 
+    $('escenarios').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]'); if (!b) return;
+      if (b.getAttribute('data-act') === 'nublada') {
+        set.season = 'winter'; set.cloudy = true; $('chkCloud').checked = true;
+        $('selDays').value = '7'; syncSeasonUI(); renderEscenarios(); resetSim();
+        $('selSpeed').value = '240'; speed = 240;
+        togglePlay();
+      } else {
+        if (sim.done) resetSim();
+        // equipos grandes encendidos juntos: suman la potencia del inversor sobre el consumo normal
+        set.spikeKw = cfg.invKw; picoHasta = sim.t + 15;
+        if (!running) togglePlay();
+      }
+      try { $('casa').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) {}
+    });
     $('escBox').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (b) loadScenario(b.getAttribute('data-id'));
     });
@@ -1414,7 +1721,23 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('btnReset').addEventListener('click', function () { resetSim(); });
     $('btnAgain').addEventListener('click', function () { resetSim(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('selSpeed').addEventListener('change', function () { speed = parseFloat(this.value); });
-    $('btnOutage').addEventListener('click', function () { set.gridUp = !set.gridUp; syncButtons(); render(); });
+    $('btnOutage').addEventListener('click', function () { gridLive = !gridLive; if (gridLive) genOn = false; updateAC(); syncButtons(); render(); });
+    var toggleGen = function () { genOn = !genOn; updateAC(); syncButtons(); render(); };
+    $('btnGen').addEventListener('click', toggleGen);
+    $('btnGenMain').addEventListener('click', toggleGen);
+    $('segGenMode').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      inst.genMode = b.getAttribute('data-v'); saveInst(); updateAC(); syncButtons();
+    });
+    $('genBox').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-p05]'); if (!b) return;
+      set.p05 = b.getAttribute('data-p05'); afterProgramChange(); lcdRender();
+    });
+    $('selDays').addEventListener('change', function () { daysTarget = parseInt(this.value, 10); resetSim(); });
+    $('btnNextDay').addEventListener('click', function () {
+      daysTarget = dayN + 1; $('resumen').classList.remove('on');
+      if (sim.done) { nextDay(); } running = true; lastTs = 0; syncButtons(); requestAnimationFrame(loop);
+    });
 
     $('segSeason').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -1467,6 +1790,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       if ((v = g('paneles', 1, 40)) !== null) { inst.n = Math.round(v); urlEq = true; }
       if ((v = g('inv', 1, 50)) !== null) { var iv = EQ.inv.filter(function (x) { return x.kw === v; })[0]; if (iv) { inst.inv = iv.id; urlEq = true; } }
       if ((v = g('bat', 1, 100)) !== null) { if (EQ.bat.some(function (x) { return x.kwh === v; })) { inst.bat = v; urlEq = true; } }
+      if (q.get('red') === 'no') { inst.red = false; urlEq = true; }
+      if (q.get('gen') === 'si') { inst.gen = true; urlEq = true; }
       if (urlEq) applyInst();
       if ((v = g('kwp', 0.5, 100)) !== null) {
         var f = v / cfg.pvKwp; cfg.pvKwp = v;
@@ -1485,7 +1810,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://tupacleiva.github.io/simulador-inversor/';
     var conPaneles = Math.abs(kwpDe(inst.n) - cfg.pvKwp) < 0.005 ? '&paneles=' + inst.n : '';
     return base + '?bat=' + cfg.battKwh + conPaneles + '&kwp=' + cfg.pvKwp + '&pvv=' + cfg.pvDay.summer + '&pvi=' + cfg.pvDay.winter +
-      '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total;
+      '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total + (set.offgrid ? '&red=no' : '') + (inst.gen ? '&gen=si' : '');
   }
 
   /* ---------- Fase previa: la instalación ---------- */
@@ -1500,6 +1825,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('optBat').innerHTML = EQ.bat.map(function (x) {
       return '<button data-v="' + x.kwh + '" class="' + (x.kwh === inst.bat ? 'on' : '') + '">' + x.nombre + '<small>' + x.det + '</small></button>';
     }).join('');
+    Array.prototype.forEach.call($('optGen').children, function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === 'si') === inst.gen); });
+    Array.prototype.forEach.call($('optRed').children, function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === 'si') === inst.red); });
     var iv = invSel();
     inst.n = clamp(inst.n, EQ.minPan, iv.maxPan);
     var kwp = kwpDe(inst.n);
@@ -1511,20 +1838,21 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var b = batSel();
     $('setupRes').innerHTML = 'Un día de sol, sus paneles producen cerca de <b>' + nf(kwp * EQ.solPorKwp.summer, 0) + ' kWh en verano</b> y <b>' +
       nf(kwp * EQ.solPorKwp.winter, 0) + ' kWh en invierno</b>. Su batería guarda <b>' + kwh(b.kwh) + ' kWh</b>, y la casa puede usar unos ' +
-      nf(b.kwh * (100 - cfg.cutoff) / 100, 1) + ' kWh antes del corte del 25 %.';
+      nf(b.kwh * (100 - cfg.cutoff) / 100, 1) + ' kWh antes del corte del 25 %.' +
+      (inst.gen ? '<br>Con generador: tendrá una sección aparte para aprender a programarlo.' : (inst.red ? '' : '<br>Casa sin red y sin generador: la casa depende solo de paneles y batería.'));
   }
 
   function instTexto() {
     var iv = invSel(), b = batSel();
-    return iv.nombre + ' · batería ' + kwh(b.kwh) + ' kWh · ' + inst.n + ' paneles OSDA 585 W (' + nf(kwpDe(inst.n), 2) + ' kWp)';
+    return iv.nombre + ' · batería ' + kwh(b.kwh) + ' kWh · ' + inst.n + ' paneles OSDA 585 W (' + nf(kwpDe(inst.n), 2) + ' kWp)' + (inst.red ? '' : ' · casa sin red') + (inst.gen ? ' · con generador' : '');
   }
 
   // si el equipo se editó a mano y ya no coincide con la lista, se muestra como personalizado
   function renderInstTxt() {
-    var iv = invSel(), b = batSel();
+    var iv = invSel(), b = batSel(), sinRed = (inst.red ? '' : ' · casa sin red') + (inst.gen ? ' · con generador' : '');
     var igual = cfg.invKw === iv.kw && cfg.battKwh === b.kwh && Math.abs(cfg.pvKwp - kwpDe(inst.n)) < 0.005;
     $('instTxt').textContent = igual ? instTexto()
-      : 'Personalizada · inversor ' + nf(cfg.invKw, 1) + ' kW · batería ' + kwh(cfg.battKwh) + ' kWh · paneles ' + nf(cfg.pvKwp, 2) + ' kWp';
+      : 'Personalizada · inversor ' + nf(cfg.invKw, 1) + ' kW · batería ' + kwh(cfg.battKwh) + ' kWh · paneles ' + nf(cfg.pvKwp, 2) + ' kWp' + sinRed;
   }
 
   function applyInst() {
@@ -1535,6 +1863,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     cfg.pvDay.summer = Math.round(kwp * EQ.solPorKwp.summer * 10) / 10;
     cfg.pvDay.winter = Math.round(kwp * EQ.solPorKwp.winter * 10) / 10;
     cfg.maxChargeKw = b.chg ? Math.min(iv.chg, b.chg) : iv.chg;
+    // SUPUESTO (por verificar): carga desde generador ~10 A (0,5 kW), como en la instalación de Santa Juana
+    cfg.gridChargeKw = inst.red ? 1.0 : 0.5;
+    set.offgrid = !inst.red;
+    updateAC();
     renderInstTxt();
   }
 
@@ -1543,17 +1875,25 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     try {
       var o = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
       if (o && EQ.inv.some(function (x) { return x.id === o.inv; }) && EQ.bat.some(function (x) { return x.kwh === o.bat; })) {
-        inst = { inv: o.inv, bat: o.bat, n: clamp(parseInt(o.n, 10) || 6, EQ.minPan, 12) };
+        inst = { inv: o.inv, bat: o.bat, n: clamp(parseInt(o.n, 10) || 6, EQ.minPan, 12), red: o.red !== false, gen: !!o.gen, genMode: o.genMode === 'auto' ? 'auto' : 'manual' };
         return true;
       }
     } catch (e) { /* nada guardado */ }
     return false;
   }
 
-  function openSetup() { renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; try { $('setupGo').focus(); } catch (e) {} }
+  var claveCasa = '';
+  function casaKey() { return (inst.red ? 'R' : 'N') + (inst.gen ? 'G' : '-'); }
+  function openSetup() {
+    claveCasa = casaKey(); renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; try { $('setupGo').focus(); } catch (e) {} }
   function closeSetup() {
     $('setup').hidden = true; document.body.style.overflow = '';
-    applyInst(); saveInst(); fillEquipo(); resetSim(); renderProgTable();
+    applyInst(); saveInst(); fillEquipo(); syncSeasonUI(); renderSeguro();
+    if (claveCasa && claveCasa !== casaKey()) {
+      var t = set.season === 'summer' ? 'ver' : 'inv';
+      loadScenario(inst.red ? 'mix-' + t : (inst.gen ? 'off-gen-' : 'off-sol-') + t);
+    }
+    renderEscenarios(); resetSim(); renderProgTable();
   }
 
   function wireSetup() {
@@ -1561,6 +1901,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('optBat').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { inst.bat = parseFloat(b.getAttribute('data-v')); renderSetup(); } });
     $('panMenos').addEventListener('click', function () { inst.n--; renderSetup(); });
     $('panMas').addEventListener('click', function () { inst.n++; renderSetup(); });
+    $('optGen').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { inst.gen = b.getAttribute('data-v') === 'si'; renderSetup(); } });
+    $('optRed').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { inst.red = b.getAttribute('data-v') === 'si'; renderSetup(); } });
     $('setupGo').addEventListener('click', closeSetup);
     $('btnInst').addEventListener('click', openSetup);
   }
@@ -1573,11 +1915,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     fillPct($('sel12'), E.RANGES.p12); fillPct($('sel13'), E.RANGES.p13);
     buildShape(); fillEquipo(); syncSeasonUI(); syncLoadUI();
     renderEscenarios(); renderLegend(); syncSimple(); renderProgTable(); renderRuleWarning();
-    wire(); wireInstalar(); wireSetup();
+    wire(); wireInstalar(); wireSetup(); renderSeguro();
     renderInstTxt();
     resetSim();
     lcdRender();
-    if (!guardada && !urlEq) openSetup();
+    if (!guardada && !urlEq) { openSetup(); claveCasa = 'R-'; }
   }
 
   /* ---------- App instalable ---------- */

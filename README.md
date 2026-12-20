@@ -41,6 +41,8 @@ Con el equipo en el link, el cliente no ve la pantalla de «¿Cuál es su instal
 | `inv` | inversor: `6` o `8` (kW) |
 | `bat` | batería: `5.12`, `8.75`, `14.3` o `23.5` (kWh) |
 | `paneles` | cantidad de paneles OSDA 585 W |
+| `red` | `no` para una casa sin red |
+| `gen` | `si` si la casa tiene generador (aparece la sección «Programar con generador») |
 | `kwp` | potencia de paneles distinta (opcional, en kWp) |
 | `pvv` / `pvi` | sol de un día de verano / invierno (kWh) |
 | `tarifa` | $ por kWh |
