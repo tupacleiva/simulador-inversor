@@ -197,6 +197,53 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 .dias{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
 .dias th,.dias td{padding:5px 4px;border-top:1px solid var(--line);text-align:right}
 .dias th:first-child,.dias td:first-child{text-align:left}
+
+/* panel de control fijo */
+.panel{position:fixed;left:0;right:0;bottom:var(--foot,44px);z-index:35;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -4px 16px rgba(15,42,67,.18)}
+.panel-in{max-width:1080px;margin:0 auto}
+.panel-top{display:flex;align-items:center;gap:14px;padding:6px 12px}
+.pt-dato span{display:block;font-weight:800;font-size:19px;line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
+.pt-dato small{font-size:11px;color:var(--grey)}
+.pt-dato.alerta span{color:var(--red)}
+.pt-toggle{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;min-height:38px;color:var(--navy);font-weight:600;cursor:pointer}
+.panel-body{padding:0 12px 8px;display:grid;gap:6px;max-height:46vh;overflow:auto}
+.panel.plegado .panel-body{display:none}
+.pb-row{display:flex;align-items:center;gap:6px}
+.pb-wrap{flex-wrap:wrap}
+.pb-l{font-size:12px;color:var(--grey);min-width:52px}
+.seg-sm button{padding:6px 11px;min-height:38px;font-size:14px}
+.btn.sm{min-height:38px;padding:6px 11px;font-size:14px}
+.apl{border:1px solid var(--line);background:#f4f6f8;border-radius:999px;padding:6px 11px;font-size:13px;min-height:36px;color:var(--txt);cursor:pointer}
+.apl small{color:var(--grey);margin-left:3px}
+.apl.on{background:var(--amber);border-color:#d99200;color:var(--navy);font-weight:700}
+.apl.on small{color:var(--navy)}
+.sobrecarga{background:var(--red-l);border:1px solid var(--red);color:#7c1f1a;border-radius:10px;padding:8px 10px;font-size:13px}
+.sobrecarga[hidden]{display:none}
+.nube{fill:#fff;opacity:.92;animation:nube var(--d) linear infinite}
+@keyframes nube{from{transform:translate(-60px,var(--y))}to{transform:translate(420px,var(--y))}}
+#sunCloud{fill:#eef1f4}
+@media (prefers-reduced-motion:reduce){.nube{animation:none;transform:translate(120px,var(--y))}}
+
+.pb-btns .btn.sm{flex:1 1 auto}
+.pb-apl{min-width:0}
+#aplBox{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;min-width:0}
+#aplBox .apl{flex:0 0 auto;white-space:nowrap}
+@media(max-width:699px){
+  .panel-top{padding:4px 10px;gap:12px}
+  .pt-dato span{font-size:17px}
+  .panel-body{padding:0 10px 6px;gap:5px}
+  .pb-l{display:none}
+  #segSpeed{display:flex;width:100%}
+  #segSpeed button{flex:1;padding:5px 4px}
+  .pb-btns{display:flex;gap:6px}
+  .pb-btns .btn.sm{padding:5px 6px;font-size:13.5px}
+  .apl{padding:5px 9px;min-height:34px}
+  #outageHint{display:none}
+}
+@media(min-width:700px){
+  .panel-body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+  .sobrecarga,#outageHint{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -258,7 +305,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <h2>Su casa durante el día</h2>
       <div class="reloj"><span id="clock">00:00</span><span id="clockSub">Verano · Día despejado</span></div>
 
-      <svg id="casaSvg" viewBox="0 0 360 348" role="img" aria-label="Dibujo de la casa con paneles, batería, red e inversor">
+      <svg id="casaSvg" viewBox="0 0 360 386" role="img" aria-label="Dibujo de la casa con paneles, batería, red e inversor">
         <defs>
           <clipPath id="socClip"><rect id="socClipRect" x="20" y="212" width="60" height="0"/></clipPath>
         </defs>
@@ -348,16 +395,25 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         <text class="nlabel" x="302" y="324">Casa</text>
         <text class="nval" id="lHouse" x="302" y="338">0,0 kW</text>
         <text id="blackTxt" x="302" y="292" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd34d" style="display:none">SIN LUZ</text>
+
+        <!-- nubes (se muestran al nublar) -->
+        <g id="clouds" style="display:none">
+          <g class="nube" style="--d:38s;--y:10px"><ellipse cx="0" cy="18" rx="22" ry="9"/><ellipse cx="14" cy="12" rx="14" ry="10"/><ellipse cx="-12" cy="14" rx="11" ry="8"/></g>
+          <g class="nube" style="--d:55s;--y:24px;animation-delay:-20s"><ellipse cx="0" cy="18" rx="26" ry="9"/><ellipse cx="12" cy="11" rx="15" ry="10"/><ellipse cx="-14" cy="14" rx="12" ry="8"/></g>
+          <g class="nube" style="--d:46s;--y:2px;animation-delay:-33s"><ellipse cx="0" cy="18" rx="18" ry="8"/><ellipse cx="10" cy="12" rx="11" ry="8"/></g>
+          <g id="sunCloud"><ellipse cx="0" cy="4" rx="20" ry="9"/><ellipse cx="9" cy="-3" rx="12" ry="9"/><ellipse cx="-9" cy="-1" rx="10" ry="8"/></g>
+        </g>
+
+        <!-- aparatos de la casa (se iluminan al prenderlos) -->
+        <g id="aplSvg"></g>
       </svg>
 
       <div class="estado" id="estado">Pulse «Simular un día» para ver cómo se comporta su casa.</div>
 
       <div class="row" style="margin-top:10px">
         <button class="btn primary" id="btnPlay">Simular un día</button>
-        <button class="btn warn" id="btnOutage">Cortar la luz</button>
-        <button class="btn ok" id="btnGenMain" hidden>Encender generador</button>
+        <span class="hint">El clima, la luz, la velocidad y los aparatos están en el panel de abajo.</span>
       </div>
-      <div class="hint" id="outageHint">Puede cortar la luz en cualquier momento.</div>
 
       <details>
         <summary>¿Qué significan los colores de la batería?</summary>
@@ -378,18 +434,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <p class="hint" style="margin:0">Con varios días, cada día parte con la batería que dejó el anterior.</p>
       <div class="row">
         <button class="btn" id="btnReset">Volver al inicio</button>
-        <label for="selSpeed">Velocidad</label>
-        <select id="selSpeed">
-          <option value="15">Lenta (1 hora cada 4 s)</option>
-          <option value="30" selected>Normal (1 hora cada 2 s)</option>
-          <option value="90">Rápida</option>
-          <option value="240">Muy rápida</option>
-        </select>
       </div>
       <h3>Condiciones del día</h3>
       <div class="row">
         <span class="seg" id="segSeason"><button data-v="summer" class="on">Verano</button><button data-v="winter">Invierno</button></span>
-        <label><input type="checkbox" id="chkCloud"> Día nublado</label>
       </div>
       <div class="row">
         <label>Consumo de la casa</label>
@@ -426,6 +474,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           <label>Tarifa de la red o costo del generador ($ por kWh)<input type="number" id="eqTariff" step="1" min="0" inputmode="decimal"></label>
         </div>
         <p class="hint">Al cambiar el equipo, el día vuelve a empezar.</p>
+        <h3>Potencia de los aparatos (W)</h3>
+        <p class="hint">Valores aproximados. Cámbielos si sus equipos gastan distinto.</p>
+        <div class="grid2" id="aplEdit"></div>
         <h3>Consumo hora por hora</h3>
         <p class="hint">Mueva las barras para cambiar cuánto gasta la casa en cada hora. El total diario se mantiene.</p>
         <div class="shape" id="shapeBox"></div>
@@ -523,6 +574,32 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   <p class="hint" style="margin:10px 0 0;text-align:center">© 2026 SurVolt Soluciones SpA. Todos los derechos reservados.</p>
 </section>
 
+<div class="panel" id="panel" role="region" aria-label="Panel de control">
+  <div class="panel-in">
+    <div class="panel-top">
+      <div class="pt-dato"><span id="pClock">00:00</span><small>Hora</small></div>
+      <div class="pt-dato"><span id="pBatt">100 %</span><small>Batería</small></div>
+      <div class="pt-dato" id="pLoadBox"><span id="pLoad">0,0 kW</span><small>Consumo casa</small></div>
+      <button class="pt-toggle" id="panelToggle" aria-expanded="true" aria-controls="panelBody">Ocultar ▾</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <div class="pb-row">
+        <span class="pb-l">Tiempo</span>
+        <span class="seg seg-sm" id="segSpeed"><button data-v="0">Pausa</button><button data-v="12">Lento</button><button data-v="24" class="on">Normal</button><button data-v="96">Rápido</button></span>
+      </div>
+      <div class="pb-row pb-btns">
+        <button class="btn sm" id="btnNube">Nublar</button>
+        <button class="btn warn sm" id="btnOutage">Cortar la luz</button>
+        <button class="btn ok sm" id="btnGenMain" hidden>Encender generador</button>
+        <button class="btn sm" id="btnFill">Llenar batería</button>
+      </div>
+      <div class="pb-row pb-apl"><span class="pb-l">Aparatos</span><span id="aplBox"></span></div>
+      <div class="sobrecarga" id="overBox" hidden></div>
+      <div class="hint" id="outageHint"></div>
+    </div>
+  </div>
+</div>
+
 <footer class="aviso"><b>Simulación aproximada.</b> Ante dudas, consulte a SurVolt antes de cambiar su inversor.</footer>
 
 <script>
@@ -590,8 +667,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var p = Math.min(peak, cfg.pvKwp) * Math.pow(Math.sin(Math.PI * x), 3);
     if (cloudy) {
       // nubes: producción baja con variaciones suaves y repetibles
-      var wob = 1 + 0.45 * Math.sin(h * 7.3) * Math.sin(h * 2.9 + 1);
-      p = p * cfg.cloudFactor * Math.max(0.2, wob);
+      var wob = 1 + 0.18 * Math.sin(h * 7.3) * Math.sin(h * 2.9 + 1);
+      p = p * cfg.cloudFactor * wob;          // queda entre ~20 y 30 % de lo normal
     }
     return Math.max(0, p);
   }
@@ -692,7 +769,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var h = st.t / 60;
       var pv = pvKw(cfg, set.season, set.cloudy, h);
       // consumo de la casa + equipos extra encendidos a la vez (prueba de sobrecarga)
-      var rawLoad = loadKw(set.shape, set.total, h) + (set.spikeKw || 0);
+      var rawLoad = loadKw(set.shape, set.total, h) + (set.extraKw || 0) + (set.spikeKw || 0);
       var load = rawLoad;
       var over = rawLoad > cfg.invKw;
       var gridUp = !!set.gridUp;
@@ -921,8 +998,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       };
     }
 
+    // Atajo de la simulación: deja la batería en 100 % sin tomar energía de ningún lado.
+    function fill() { st.soc = cap; ev('good', 'Se llenó la batería (100 %).'); }
+    // Mensaje de una acción del usuario, con la hora actual de la simulación.
+    function note(kind, text) { if (!st.done) ev(kind, text); }
+
     return {
-      st: st, step: step, summary: summary, socPct: socPct,
+      st: st, step: step, summary: summary, socPct: socPct, fill: fill, note: note,
       get done() { return st.done; },
       get t() { return st.t; }
     };
@@ -968,7 +1050,17 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     soc0: 100, gridUp: true
   };
   var tariff = 180;            // $ por kWh (editable)
-  var sim = null, running = false, speed = 30, carry = 0, lastTs = 0, shownEv = 0;
+  var sim = null, running = false, speed = 24, carry = 0, lastTs = 0, shownEv = 0;
+  // Aparatos que el usuario prende y apaga desde el panel (potencias editables).
+  var APARATOS = [
+    { id: 'estufa', nombre: 'Estufa', art: 'la estufa', w: 2000 },
+    { id: 'hervidor', nombre: 'Hervidor', art: 'el hervidor', w: 2000 },
+    { id: 'micro', nombre: 'Microondas', corto: 'Micro', art: 'el microondas', w: 1000 },
+    { id: 'bomba', nombre: 'Bomba de agua', corto: 'Bomba', art: 'la bomba de agua', w: 750 },
+    { id: 'lavadora', nombre: 'Lavadora', art: 'la lavadora', w: 500 },
+    { id: 'refri', nombre: 'Refrigerador', corto: 'Refri', art: 'el refrigerador', w: 150 }
+  ];
+  APARATOS.forEach(function (a) { a.on = false; });
   var lcd = { screen: 'home', idx: 0, pending: null };
 
   var PROGS = ['04', '05', '12', '13'];
@@ -1036,6 +1128,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   /* ---------- Reinicio ---------- */
   function resetSim() {
     running = false; carry = 0; shownEv = 0; dayN = 1; dias = []; set.spikeKw = 0; picoHasta = -1;
+    APARATOS.forEach(function (a) { a.on = false; }); set.extraKw = 0;
     try { daysTarget = parseInt($('selDays').value, 10) || 1; set.soc0 = parseInt($('rngSoc').value, 10) || 100; } catch (e) { daysTarget = 1; }
     gridLive = !set.offgrid; genOn = false; updateAC();
     sim = E.createSim(cfg, set);
@@ -1246,6 +1339,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var up = h > sr && h < ss;
     var f = up ? clamp(Math.min(h - sr, ss - h) / 1.2, 0, 1) : 0;
     var col = skyColor(f);
+    if (set.cloudy) { var m = col.match(/\d+/g).map(Number); col = 'rgb(' + mix(m[0], 120, .45) + ',' + mix(m[1], 132, .45) + ',' + mix(m[2], 145, .45) + ')'; }
     $('skyRect').setAttribute('fill', col);
     $('stars').setAttribute('opacity', String(clamp(1 - f * 1.4, 0, 1)));
     var u;
@@ -1255,11 +1349,16 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (up) {
       $('sun').setAttribute('transform', 'translate(' + x + ',' + y + ')'); $('sun').style.display = '';
       $('moon').style.display = 'none';
+      $('sunCloud').setAttribute('transform', 'translate(' + (x + 3) + ',' + (y + 2) + ')');
+      $('sunCloud').style.display = '';
     } else {
       $('moon').setAttribute('transform', 'translate(' + x + ',' + y + ')'); $('moon').style.display = '';
       $('moonCut').setAttribute('fill', col);
       $('sun').style.display = 'none';
+      $('sunCloud').style.display = 'none';
     }
+    $('clouds').style.display = set.cloudy ? '' : 'none';
+    $('sun').setAttribute('opacity', set.cloudy ? '0.55' : '1');
   }
 
   var GY = 212, GH = 96;
@@ -1343,6 +1442,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('lBatt').textContent = (battNet > 0.02 ? 'Carga ' : battNet < -0.02 ? 'Descarga ' : '') + nf(Math.abs(battNet), 1) + ' kW';
     $('lLost').textContent = fl.lost > 0.05 ? 'Sol perdido ' + nf(fl.lost, 1) + ' kW' : '';
     $('gridX').style.display = gridLive || set.offgrid ? 'none' : '';
+    $('towerIcon').style.opacity = gridLive ? '1' : '0.35';
+    renderPanel();
     var dark = !fl.served && st.t > 0;
     $('houseDark').setAttribute('opacity', dark ? '0.7' : '0');
     $('win1').setAttribute('fill', dark ? '#4a5560' : '#ffd34d');
@@ -1434,6 +1535,123 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('btnGen').hidden = auto;
   }
 
+  /* ---------- Panel de control ---------- */
+  function kwTxt(w) { return Number((w / 1000).toFixed(2)).toLocaleString('es-CL') + ' kW'; }
+  function updateExtra() { set.extraKw = APARATOS.reduce(function (t, a) { return t + (a.on ? a.w / 1000 : 0); }, 0); }
+
+  function buildAparatos() {
+    $('aplBox').innerHTML = APARATOS.map(function (a, i) {
+      return '<button class="apl" data-i="' + i + '" aria-pressed="false">' + (a.corto || a.nombre) + '<small>' + kwTxt(a.w) + '</small></button>';
+    }).join('');
+    $('aplEdit').innerHTML = APARATOS.map(function (a, i) {
+      return '<label>' + a.nombre + '<input type="number" id="aplW' + i + '" data-i="' + i + '" min="10" max="10000" step="10" value="' + a.w + '" inputmode="numeric"></label>';
+    }).join('');
+    var g = '';
+    APARATOS.forEach(function (a, i) {
+      var x = 3 + i * 59.5;
+      g += '<g id="aplG' + i + '"><rect x="' + x + '" y="352" width="55" height="28" rx="8" fill="#e6ebf0" stroke="#cfd8e0"/>' +
+        '<text x="' + (x + 27.5) + '" y="365" text-anchor="middle" font-size="9.5" font-weight="700" fill="#44525f">' + (a.corto || a.nombre) + '</text>' +
+        '<text x="' + (x + 27.5) + '" y="376" text-anchor="middle" font-size="8.5" fill="#6b7785">' + kwTxt(a.w) + '</text></g>';
+    });
+    $('aplSvg').innerHTML = g;
+  }
+
+  function renderPanel() {
+    var fl = sim.st.flow;
+    $('pClock').textContent = E.hhmm(sim.st.t);
+    $('pBatt').textContent = Math.round(sim.socPct()) + ' %';
+    var demanda = sim.st.t > 0 ? fl.load : (set.extraKw || 0);
+    $('pLoad').textContent = nf(demanda, 1) + ' kW';
+    var over = demanda > cfg.invKw;
+    $('pLoadBox').classList.toggle('alerta', over);
+    var ob = $('overBox');
+    if (over) {
+      ob.hidden = false;
+      ob.innerHTML = '<b>Sobrecarga:</b> la casa pide ' + nf(demanda, 1) + ' kW y el inversor da ' + nf(cfg.invKw, 0) + ' kW. ' +
+        (set.gridUp ? 'En la realidad, el inversor suena y pasa la casa a ' + (gridLive ? 'la red' : 'el generador') + ' mientras dure. Si sigue subiendo, puede saltar el automático.'
+                    : 'En la realidad, el inversor suena, marca error y corta la luz. Apague la estufa o el hervidor.');
+    } else ob.hidden = true;
+    $('btnNube').textContent = set.cloudy ? 'Despejar' : 'Nublar';
+    APARATOS.forEach(function (a, i) {
+      var b = $('aplBox').children[i]; if (b) { b.classList.toggle('on', a.on); b.setAttribute('aria-pressed', a.on ? 'true' : 'false'); }
+      var r = $('aplG' + i); if (r) { r.firstChild.setAttribute('fill', a.on ? '#f2a900' : '#e6ebf0'); r.firstChild.setAttribute('stroke', a.on ? '#d99200' : '#cfd8e0'); }
+    });
+    Array.prototype.forEach.call($('segSpeed').children, function (b) {
+      var v = parseFloat(b.getAttribute('data-v'));
+      b.classList.toggle('on', running ? v === speed : v === 0 && sim.t > 0 && !sim.done);
+    });
+  }
+
+  function esDeDia() { var h = sim.st.t / 60, s = cfg.sun[set.season]; return h > s[0] && h < s[1]; }
+
+  function toggleAparato(i) {
+    var a = APARATOS[i], fl = sim.st.flow;
+    a.on = !a.on; updateExtra();
+    if (!a.on) { sim.note('info', 'Apagó ' + a.art + '.'); render(); return; }
+    var demanda = (sim.st.t > 0 ? fl.load : 0) + a.w / 1000;
+    var txt = 'Prendió ' + a.art + ' (' + kwTxt(a.w) + ').';
+    var conBateria = fl.bH > 0.02 || (!set.gridUp && !sim.st.off);
+    if (demanda > cfg.invKw) txt += ' La casa pide más de lo que da el inversor.';
+    else if (conBateria) {
+      txt += ' La batería baja más rápido.';
+      var disp = (sim.socPct() - cfg.cutoff) / 100 * cfg.battKwh, neto = demanda - fl.pv;
+      if (neto > 0.05 && disp > 0) txt += ' Con este consumo, la batería alcanza para ' + (disp / neto > 24 ? 'más de un día.' : 'unas ' + hours(disp / neto) + '.');
+    } else if (set.gridUp && fl.gH > 0.02) txt += ' ' + (gridLive ? 'La red' : 'El generador') + ' cubre ese consumo.';
+    else if (fl.pv > demanda) txt += ' Los paneles alcanzan a cubrirlo.';
+    sim.note(a.w >= 1500 ? 'warn' : 'info', txt);
+    render();
+  }
+
+  function setSpeed(v) {
+    if (v === 0) { running = false; syncButtons(); renderPanel(); return; }
+    speed = v;
+    if (sim.done) resetSim();
+    if (!running) { running = true; lastTs = 0; requestAnimationFrame(loop); }
+    syncButtons(); renderPanel();
+  }
+
+  // El panel es fijo: el contenido de la página deja espacio para él y para el aviso.
+  function ajustarEspacio() {
+    var f = document.querySelector('footer.aviso'), p = $('panel');
+    var fh = f ? f.offsetHeight : 0;
+    p.style.setProperty('--foot', fh + 'px');
+    document.body.style.paddingBottom = (fh + p.offsetHeight + 12) + 'px';
+  }
+
+  function wirePanel() {
+    $('aplBox').addEventListener('click', function (e) { var b = e.target.closest('.apl'); if (b) toggleAparato(parseInt(b.getAttribute('data-i'), 10)); });
+    $('aplEdit').addEventListener('change', function (e) {
+      var i = e.target.getAttribute('data-i'); if (i === null) return;
+      APARATOS[i].w = clamp(Math.round(num(e.target.value, APARATOS[i].w)), 10, 10000);
+      try { localStorage.setItem('survolt-sim-aparatos', JSON.stringify(APARATOS.map(function (a) { return a.w; }))); } catch (er) {}
+      buildAparatos(); updateExtra(); render();
+    });
+    $('segSpeed').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSpeed(parseFloat(b.getAttribute('data-v'))); });
+    $('btnNube').addEventListener('click', function () {
+      set.cloudy = !set.cloudy;
+      var dia = esDeDia();
+      sim.note('info', set.cloudy ? (dia ? 'Se nubló. Los paneles producen menos.' : 'Se nubló.') : (dia ? 'Se despejó. Los paneles vuelven a producir normal.' : 'Se despejó.'));
+      render();
+    });
+    $('btnFill').addEventListener('click', function () { sim.fill(); render(); });
+    $('panelToggle').addEventListener('click', function () {
+      var p = $('panel'), pleg = p.classList.toggle('plegado');
+      this.textContent = pleg ? 'Mostrar ▴' : 'Ocultar ▾';
+      this.setAttribute('aria-expanded', pleg ? 'false' : 'true');
+      try { localStorage.setItem('survolt-sim-panel', pleg ? '1' : '0'); } catch (er) {}
+      ajustarEspacio();
+    });
+    try {
+      var ws = JSON.parse(localStorage.getItem('survolt-sim-aparatos') || 'null');
+      if (ws && ws.length === APARATOS.length) ws.forEach(function (w, i) { if (w > 0) APARATOS[i].w = w; });
+      if (localStorage.getItem('survolt-sim-panel') === '1') $('panelToggle').click();
+    } catch (er) {}
+    buildAparatos();
+    window.addEventListener('resize', ajustarEspacio);
+    if (window.ResizeObserver) new ResizeObserver(ajustarEspacio).observe($('panel'));
+    ajustarEspacio();
+  }
+
   /* ---------- Encender y apagar el sistema de forma segura ---------- */
   function renderSeguro() {
     var ac = set.offgrid ? (inst.gen ? 'del generador' : null) : (inst.gen ? 'de la red y del generador' : 'de la red');
@@ -1460,7 +1678,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     else b.textContent = sim.t > 0 ? 'Continuar' : (daysTarget > 1 ? 'Simular ' + (daysTarget === 7 ? 'una semana' : daysTarget + ' días') : 'Simular un día');
     var o = $('btnOutage'), g = $('btnGenMain'), auto = inst.genMode === 'auto';
     o.hidden = set.offgrid;
-    o.textContent = gridLive ? 'Cortar la luz' : 'Volver a dar la luz';
+    o.textContent = gridLive ? 'Cortar la luz' : 'Volver la luz';
     o.className = 'btn ' + (gridLive ? 'warn' : 'ok');
     var gt = genOn ? 'Apagar generador' : 'Encender generador', gc = 'btn ' + (genOn ? 'warn' : 'ok');
     g.hidden = !genVisible() || auto;
@@ -1472,6 +1690,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     else hint = 'La luz está cortada.' + (inst.gen ? (auto ? ' El generador se enciende solo si la batería baja.' : ' Puede encender el generador.') : '');
     $('outageHint').textContent = hint;
     renderGen();
+    if ($('segSpeed')) renderPanel();
   }
 
   function togglePlay() {
@@ -1701,9 +1920,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('escenarios').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-act]'); if (!b) return;
       if (b.getAttribute('data-act') === 'nublada') {
-        set.season = 'winter'; set.cloudy = true; $('chkCloud').checked = true;
+        set.season = 'winter'; set.cloudy = true;
         $('selDays').value = '7'; syncSeasonUI(); renderEscenarios(); resetSim();
-        $('selSpeed').value = '240'; speed = 240;
+        speed = 96;
         togglePlay();
       } else {
         if (sim.done) resetSim();
@@ -1720,7 +1939,6 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('btnPlay').addEventListener('click', togglePlay);
     $('btnReset').addEventListener('click', function () { resetSim(); });
     $('btnAgain').addEventListener('click', function () { resetSim(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    $('selSpeed').addEventListener('change', function () { speed = parseFloat(this.value); });
     $('btnOutage').addEventListener('click', function () { gridLive = !gridLive; if (gridLive) genOn = false; updateAC(); syncButtons(); render(); });
     var toggleGen = function () { genOn = !genOn; updateAC(); syncButtons(); render(); };
     $('btnGen').addEventListener('click', toggleGen);
@@ -1743,7 +1961,6 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var b = e.target.closest('button'); if (!b) return;
       set.season = b.getAttribute('data-v'); syncSeasonUI(); renderEscenarios(); resetSim();
     });
-    $('chkCloud').addEventListener('change', function () { set.cloudy = this.checked; render(); });
     $('segLoad').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       set.total = parseFloat(b.getAttribute('data-v')); syncLoadUI();
@@ -1915,7 +2132,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     fillPct($('sel12'), E.RANGES.p12); fillPct($('sel13'), E.RANGES.p13);
     buildShape(); fillEquipo(); syncSeasonUI(); syncLoadUI();
     renderEscenarios(); renderLegend(); syncSimple(); renderProgTable(); renderRuleWarning();
-    wire(); wireInstalar(); wireSetup(); renderSeguro();
+    wirePanel(); wire(); wireInstalar(); wireSetup(); renderSeguro();
     renderInstTxt();
     resetSim();
     lcdRender();
