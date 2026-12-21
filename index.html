@@ -302,6 +302,24 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 .lento{font-size:12px;color:#a87400;font-weight:700}
 .apl-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .apl-row .apl{padding:5px 4px;min-width:0}
+
+/* panel más compacto */
+#pRedBox span{color:#2f7dd1}
+.seg-sm button{padding:4px 10px;min-height:32px;font-size:13px}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px}
+.panel-body{gap:4px}
+.panel-top{padding:4px 12px}
+.pt-dato span{font-size:17px}
+@media(max-width:699px){
+  .panel-top{gap:9px;padding:3px 8px}
+  .pt-dato span{font-size:15px}
+  .pt-dato small{font-size:10px}
+  #segSpeed button{padding:3px 4px;min-height:30px;font-size:12.5px}
+  .pb-btns .btn.sm{padding:3px 6px;min-height:30px;font-size:12.5px}
+  .panel-body{padding:0 8px 5px}
+  .apl-row .apl{padding:3px 4px;min-height:32px;font-size:12.5px}
+  .rng{margin:6px 0 2px}
+}
 </style>
 </head>
 <body>
@@ -619,6 +637,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <div class="pt-dato"><span id="pClock">00:00</span><small>Hora</small></div>
       <div class="pt-dato"><span id="pBatt">100 %</span><small>Batería</small></div>
       <div class="pt-dato" id="pLoadBox"><span id="pLoad">0,2 kW</span><small id="pLoadSub">Consumo casa</small></div>
+      <div class="pt-dato" id="pRedBox"><span id="pRed">$0</span><small id="pRedSub">0 kWh de la red</small></div>
       <button class="pt-toggle" id="panelToggle" aria-expanded="true" aria-controls="panelBody" aria-label="Ocultar o mostrar el panel"><span class="tt">Ocultar</span> ▾</button>
     </div>
     <div class="panel-body" id="panelBody">
@@ -1615,6 +1634,19 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('pLoadSub').textContent = 'base ' + nf(base, 2) + ' + extra ' + nf(set.extraKw || 0, (set.extraKw || 0) ? 1 : 0);
     var over = demanda > cfg.invKw;
     $('pLoadBox').classList.toggle('alerta', over);
+    // lo comprado a la red (o dado por el generador) desde que empezó la simulación, sumando los días anteriores
+    var actual = sim.done ? null : sim.summary(tariff), todos = actual ? dias.concat([actual]) : dias;
+    var red = todos.reduce(function (t, d) { return t + d.gridKwh; }, 0), gen = todos.reduce(function (t, d) { return t + (d.genKwh || 0); }, 0);
+    var cuando = todos.length > 1 ? ' (' + todos.length + ' días)' : '';
+    if (set.offgrid) {
+      $('pRedBox').hidden = !inst.gen;
+      $('pRed').textContent = nf(gen, gen < 10 ? 1 : 0) + ' kWh';
+      $('pRedSub').textContent = 'del generador' + cuando;
+    } else {
+      $('pRedBox').hidden = false;
+      $('pRed').textContent = money(red * tariff);
+      $('pRedSub').textContent = nf(red, red < 10 ? 1 : 0) + ' kWh de la red' + cuando;
+    }
     var ob = $('overBox');
     if (over) {
       ob.hidden = false;
@@ -1785,10 +1817,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var o = $('btnOutage'), g = $('btnGenMain'), auto = inst.genMode === 'auto';
     o.hidden = set.offgrid;
     o.textContent = gridLive ? 'Cortar la luz' : 'Volver la luz';
-    o.className = 'btn ' + (gridLive ? 'warn' : 'ok');
+    o.className = 'btn sm ' + (gridLive ? 'warn' : 'ok');
     var gt = genOn ? 'Apagar generador' : 'Encender generador', gc = 'btn ' + (genOn ? 'warn' : 'ok');
     g.hidden = !genVisible() || auto;
-    g.textContent = gt; g.className = gc;
+    g.textContent = gt; g.className = gc + ' sm';
     $('btnGen').textContent = gt; $('btnGen').className = gc;
     var hint;
     if (set.offgrid) hint = !inst.gen ? 'Casa sin red: depende solo de paneles y batería.' : (auto ? 'El generador se enciende y apaga solo.' : (genOn ? 'El generador está encendido.' : 'Encienda el generador cuando la batería esté baja.'));
