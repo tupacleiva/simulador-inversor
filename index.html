@@ -335,7 +335,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 <!-- ===== Fase previa: elegir la instalación ===== -->
 <div class="setup" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
   <div class="setup-card">
-    <h2 id="setupTitle">¿Cuál es su instalación?</h2>
+    <h2 id="setupTitle" tabindex="-1" style="outline:none">¿Cuál es su instalación?</h2>
     <p class="hint">Elija los equipos que tiene en su casa. Si no está seguro, revise la etiqueta del inversor y de la batería, o pregúntele a SurVolt.</p>
 
     <h3>1 · Inversor</h3>
@@ -811,6 +811,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var p = set.soc0;
       st.mode = (p <= set.p12) ? 'grid' : 'bat';
       if (p >= set.p13) st.mode = 'bat';
+      // al pasar de un día al siguiente, el inversor sigue en el modo en que estaba
+      if (set.modo0) st.mode = set.modo0;
+      if (set.off0 && !set.gridUp) st.off = true;
     })();
 
     function socPct() { return st.soc / cap * 100; }
@@ -1383,12 +1386,14 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (s.p12 && (s.p12 !== set.p12 || s.p13 !== set.p13)) return false;
     return true;
   }
+  var antesNublada = null;   // clima y días que había antes de la prueba «Semana nublada»
   function loadScenario(id) {
     var s = E.SCENARIOS.concat(E.SCENARIOS_OFF).filter(function (x) { return x.id === id; })[0];
     if (!s) return;
     set.p04 = s.p04; set.p05 = s.p05;
     if (s.p12) { set.p12 = s.p12; set.p13 = s.p13; }
     set.season = s.temporada;
+    if (antesNublada) { set.cloudy = antesNublada.cloudy; $('selDays').value = antesNublada.dias; antesNublada = null; }
     syncSeasonUI();
     syncSimple(); renderProgTable(); renderRuleWarning();
     lcd.screen = 'home';
@@ -1631,7 +1636,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     // consumo base del último paso + lo que el usuario pide ahora (se ve al instante, aunque esté en pausa)
     var base = baseKw(), demanda = base + (set.extraKw || 0) + (set.spikeKw || 0);
     $('pLoad').textContent = nf(demanda, demanda < 1 ? 2 : 1) + ' kW';
-    $('pLoadSub').textContent = 'base ' + nf(base, 2) + ' + extra ' + nf(set.extraKw || 0, (set.extraKw || 0) ? 1 : 0);
+    $('pLoadSub').textContent = 'base ' + nf(base, 2) + ' + extra ' + nf(demanda - base, demanda - base > 0.01 ? 1 : 0);
     var over = demanda > cfg.invKw;
     $('pLoadBox').classList.toggle('alerta', over);
     // lo comprado a la red (o dado por el generador) desde que empezó la simulación, sumando los días anteriores
@@ -1738,6 +1743,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   // Con un equipo prendido, la simulación va más lenta para que alcance a verse (al menos ~4 s por equipo).
   function efSpeed() {
     var lim = speed;
+    if (set.spikeKw) lim = Math.min(lim, 15 / 4);   // «Todo a la vez» dura 15 min: se ve durante unos 4 s
     EQUIPOS.forEach(function (q) { if (q.hasta >= 0) lim = Math.min(lim, Math.max(1, (q.hasta - sim.st.t) / 4)); });
     return lim;
   }
@@ -1769,6 +1775,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('segSpeed').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSpeed(parseFloat(b.getAttribute('data-v'))); });
     $('btnNube').addEventListener('click', function () {
       set.cloudy = !set.cloudy;
+      if (antesNublada) antesNublada.cloudy = set.cloudy;
       var dia = esDeDia();
       sim.note('info', set.cloudy ? (dia ? 'Se nubló. Los paneles producen menos.' : 'Se nubló.') : (dia ? 'Se despejó. Los paneles vuelven a producir normal.' : 'Se despejó.'));
       render();
@@ -1854,7 +1861,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     set.spikeKw = 0;
     EQUIPOS.forEach(function (q) { if (q.hasta >= 0) q.hasta -= 1440; });
     dayN++;
+    set.modo0 = sim.st.mode; set.off0 = sim.st.off;
     sim = E.createSim(cfg, set);
+    set.modo0 = null; set.off0 = false;
     shownEv = 0;
     var li = document.createElement('li'); li.className = 'good';
     li.innerHTML = '<span class="h">Día ' + dayN + '</span>Empieza un nuevo día con la batería en ' + Math.round(set.soc0) + ' %.';
@@ -1946,7 +1955,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     else if (s.hBlackout > 0.05) tips.push('La batería llegó al ' + cfg.cutoff + ' % durante el corte y la casa estuvo ' + hours(s.hBlackout) + ' sin luz. Para tener más respaldo, pruebe SUB, o con SBU suba el programa 12.');
     else if (!set.offgrid && s.hOutage > 0.05) tips.push('Durante el corte la casa no se quedó sin luz.');
     if (s.pvLost > 0.5) {
-      if (set.p04 === 'SBU') tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Para aprovecharlos, deje que la casa gaste más batería en la noche (programa 12 más bajo).');
+      if (set.p04 === 'SBU' && (s.minSoc > set.p12 + 1 || set.p12 <= E.RANGES.p12.min)) tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Bajar el programa 12 no ayudaría. Para aprovecharlos, use los equipos que gastan harto cuando hay sol.');
+      else if (set.p04 === 'SBU') tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Para aprovecharlos, deje que la casa gaste más batería en la noche (programa 12 más bajo).');
       else tips.push('Se perdieron ' + nf(s.pvLost, 1) + ' kWh de sol porque la batería estaba llena. Con ' + set.p04 + ' la batería casi no se usa de noche. Con SBU la casa gasta batería y deja espacio para el sol del día siguiente.');
     }
     if (!set.offgrid && s.gridKwh < 0.05) tips.push(nd > 1 ? 'En estos días no compró nada a la red.' : 'Hoy no compró nada a la red.');
@@ -2017,7 +2027,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     tariff = clamp(num($('eqTariff').value, tariff), 0, 5000);
     fillEquipo();
     renderInstTxt();
-    if (resetAfter) resetSim();
+    if (resetAfter) { buildAparatos(); resetSim(); }
   }
 
   function buildShape() {
@@ -2060,6 +2070,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('escenarios').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-act]'); if (!b) return;
       if (b.getAttribute('data-act') === 'nublada') {
+        if (!antesNublada) antesNublada = { cloudy: set.cloudy, dias: $('selDays').value };
         set.season = 'winter'; set.cloudy = true;
         $('selDays').value = '7'; syncSeasonUI(); renderEscenarios(); resetSim();
         speed = 96;
@@ -2091,7 +2102,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var b = e.target.closest('button[data-p05]'); if (!b) return;
       set.p05 = b.getAttribute('data-p05'); afterProgramChange(); lcdRender();
     });
-    $('selDays').addEventListener('change', function () { daysTarget = parseInt(this.value, 10); resetSim(); });
+    $('selDays').addEventListener('change', function () { if (antesNublada) antesNublada.dias = this.value; daysTarget = parseInt(this.value, 10); resetSim(); });
     $('btnNextDay').addEventListener('click', function () {
       daysTarget = dayN + 1; $('resumen').classList.remove('on');
       if (sim.done) { nextDay(); } running = true; lastTs = 0; syncButtons(); requestAnimationFrame(loop);
@@ -2140,6 +2151,12 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
   /* ---------- Datos del equipo en el link ---------- */
   var urlEq = false;
+  function linkConEquipo() {
+    try {
+      var q = new URLSearchParams(location.search);
+      return ['inv', 'bat', 'paneles', 'red', 'gen', 'kwp', 'pvv', 'pvi'].some(function (k) { return q.has(k); });
+    } catch (e) { return false; }
+  }
   function applyUrlParams() {
     try {
       var q = new URLSearchParams(location.search), v;
@@ -2242,7 +2259,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   var claveCasa = '';
   function casaKey() { return (inst.red ? 'R' : 'N') + (inst.gen ? 'G' : '-'); }
   function openSetup() {
-    claveCasa = casaKey(); renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; try { $('setupGo').focus(); } catch (e) {} }
+    claveCasa = casaKey(); renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; $('setup').scrollTop = 0; try { $('setupTitle').focus({ preventScroll: true }); } catch (e) {} }
   function closeSetup() {
     $('setup').hidden = true; document.body.style.overflow = '';
     applyInst(); saveInst(); fillEquipo(); syncSeasonUI(); renderSeguro(); buildAparatos();
@@ -2266,7 +2283,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
   /* ---------- Inicio ---------- */
   function init() {
-    var guardada = loadInst();
+    var guardada = linkConEquipo() ? false : loadInst();   // el link manda: no se mezcla con lo guardado en el teléfono
     applyInst();
     applyUrlParams();
     fillPct($('sel12'), E.RANGES.p12); fillPct($('sel13'), E.RANGES.p13);
@@ -2275,6 +2292,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     wirePanel(); wire(); wireInstalar(); wireSetup(); renderSeguro();
     renderInstTxt();
     resetSim();
+    if (set.offgrid) loadScenario(inst.gen ? 'off-gen-ver' : 'off-sol-ver');   // casa sin red: parte con su configuración recomendada
     lcdRender();
     if (!guardada && !urlEq) { openSetup(); claveCasa = 'R-'; }
   }
