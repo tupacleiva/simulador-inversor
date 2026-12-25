@@ -473,6 +473,30 @@ header.top button:focus-visible{outline-color:var(--amber)}
   main > .card:not(.inst),main > .col > .card{background:none;border:0;border-radius:0;padding:0}
   .panel.plegado .panel-top{min-height:60px}
 }
+/* guía de los programas */
+@media(min-width:700px){#guia{scroll-margin-top:80px}}
+#guiaHoy{margin:12px 0;padding:12px;border-radius:12px;background:var(--blue-l);font-size:15px}
+#guiaHoy p{margin:0 0 8px}
+.cadena{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:14px;margin:6px 0}
+.cadena span{padding:3px 9px;border-radius:8px;background:#fff;border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.cadena i{font-style:normal;color:var(--grey)}
+.gbarra{display:flex;height:16px;border:1.5px solid var(--navy);border-radius:5px;overflow:hidden;margin:12px 0 8px}
+.gley{list-style:none;margin:0;padding:0;font-size:13px;line-height:18px;display:grid;gap:3px}
+.gley li{padding-left:18px;position:relative}
+.gley li::before{content:"";position:absolute;left:0;top:3px;width:12px;height:12px;border-radius:3px;background:#b9c4cf}
+.gley .r::before{background:#d6453d}.gley .a::before{background:#3e7fcb}.gley .v::before{background:#2e9e5b}
+.gnum{flex:none;min-width:34px;padding:4px 0;border-radius:7px;background:#0b3455;color:#b5ecfa;text-align:center;font-size:16px}
+.gp summary em{margin-left:auto;font-style:normal;font-weight:700;white-space:nowrap}
+.gp summary::after{margin-left:4px}
+.gp .resp{font-size:15px;line-height:21px}
+.gop{margin-top:10px;padding:2px 0 2px 12px;border-left:4px solid var(--line)}
+.gop.on{border-color:var(--green)}
+.gop h3{margin:0;font-size:17px}
+.gop h3 small{margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--green-l);color:var(--verde-t);font-size:12px}
+.gop p,.gp .resp .gop p{margin:4px 0 0}
+.gsig{color:var(--grey);font-size:14px}
+.gp .resp .gav{padding:8px 10px;border-radius:10px;background:var(--amber-l)}
+@media(min-width:900px){.gp .resp{max-width:760px}}
 @media(max-width:359px){
   header.top{padding:10px;gap:8px}
   .brand{font-size:18px;gap:6px}
@@ -544,7 +568,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>
     <span>Casa</span>
   </button>
-  <button type="button" id="tab-inversor" role="tab" aria-selected="false" aria-controls="inversor seguro" tabindex="-1">
+  <button type="button" id="tab-inversor" role="tab" aria-selected="false" aria-controls="inversor guia seguro" tabindex="-1">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM7 10h2l2-3 2 6 2-3h2M8 17h2m4 0h2"/></svg>
     <span>Inversor</span>
   </button>
@@ -785,6 +809,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
       <div class="aviso-regla" id="avisoRegla"></div>
 
       <table class="progs" id="progTable"></table>
+      <div class="row"><button class="btn" id="btnGuia">¿Qué hace cada programa?</button></div>
 
       <details>
         <summary>Modo simple (con selectores)</summary>
@@ -847,6 +872,16 @@ header.top button:focus-visible{outline-color:var(--amber)}
     </div>
   </section>
 
+  <section class="card full" id="guia">
+    <h2>Qué hace cada programa</h2>
+    <p class="hint" style="margin:0">El 04 y el 05 dicen <b>de dónde</b> viene la energía. El 12, el 13 y el 11 dicen <b>con cuánta batería</b> cambia el inversor.</p>
+    <div id="guiaHoy"></div>
+    <details class="preg gp" data-g="04"><summary><b class="gnum">04</b><span>De dónde saca energía la casa</span><em id="gVal04"></em></summary><div class="resp"></div></details>
+    <details class="preg gp" data-g="05"><summary><b class="gnum">05</b><span>Quién carga la batería</span><em id="gVal05"></em></summary><div class="resp"></div></details>
+    <details class="preg gp" data-g="12"><summary><b class="gnum">12</b><span>Hasta dónde se gasta la batería</span><em id="gVal12"></em></summary><div class="resp"></div></details>
+    <details class="preg gp" data-g="13"><summary><b class="gnum">13</b><span>Cuándo se vuelve a usar la batería</span><em id="gVal13"></em></summary><div class="resp"></div></details>
+    <details class="preg gp" data-g="11"><summary><b class="gnum">11</b><span>Cuándo se apaga para cuidar la batería</span><em id="gVal11"></em></summary><div class="resp"></div></details>
+  </section>
   <section class="card full" id="seguro">
     <h2>Encender y apagar su sistema de forma segura</h2>
     <div class="seg-grid" id="seguroBox"></div>
@@ -1608,7 +1643,84 @@ header.top button:focus-visible{outline-color:var(--amber)}
       ['13 · Vuelve a la batería', set.p13 + ' %' + (act ? '' : ' (no actúa)')],
       ['11 · Corte por batería baja', cfg.cutoff + ' % (fijo)']
     ];
+    renderGuia();
     $('progTable').innerHTML = rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('');
+  }
+
+  /* ---------- Guía de los programas ---------- */
+  function renderGuia() {
+    var off = set.offgrid, sinAC = off && !inst.gen, sbu = set.p04 === 'SBU', cut = cfg.cutoff;
+    var F = off ? 'el generador' : 'la red', aF = off ? 'al generador' : 'a la red', Fn = off ? 'Generador' : 'Red';
+    var kwhDe = function (a, b) { return Math.max(0, a - b) / 100 * cfg.battKwh * cfg.effDis; };
+    var noche = kwhDe(set.p13, set.p12), reserva = kwhDe(set.p12, cut), gasto = set.total / 24 + cfg.idleKw;
+    var dura = function (k) { var h = Math.round(k / gasto); return h < 1 ? 'menos de 1 hora' : h === 1 ? 'cerca de 1 hora' : 'unas ' + h + ' horas'; };
+
+    // lo que hace el equipo con los valores de ahora
+    var ORDEN = { SBU: ['Paneles', 'Batería', Fn], SUB: ['Paneles', Fn, 'Batería'], UTI: [Fn, 'Paneles', 'Batería'] };
+    function cadena(l) { return '<div class="cadena">' + l.map(function (x) { return '<span>' + x + '</span>'; }).join('<i aria-hidden="true">→</i>') + '</div>'; }
+    var a = clamp(set.p12, cut, 100), b = clamp(set.p13, a, 100);
+    var barra = sbu
+      ? '<i style="width:' + cut + '%" class="c-prot"></i><i style="width:' + (a - cut) + '%" class="c-res"></i><i style="width:' + (b - a) + '%" class="c-uso"></i><i style="width:' + (100 - b) + '%" class="c-top"></i>'
+      : '<i style="width:' + cut + '%" class="c-prot"></i><i style="width:' + (100 - cut) + '%" class="c-res"></i>';
+    $('guiaHoy').innerHTML = '<p><b>Su inversor ahora:</b> la casa usa la energía en este orden.</p>' + cadena(ORDEN[set.p04].filter(function (x) { return !(sinAC && x === Fn); })) +
+      '<div class="gbarra" aria-hidden="true">' + barra + '</div>' +
+      '<ul class="gley"><li class="r">0 a ' + cut + ' %: protección (programa 11)</li>' +
+      (sbu ? '<li class="a">' + cut + ' a ' + set.p12 + ' %: reserva, ' + nf(reserva, 1) + ' kWh</li><li class="v">' + set.p12 + ' a ' + set.p13 + ' %: lo que la casa gasta, ' + nf(noche, 1) + ' kWh</li>' +
+             (set.p13 < 100 ? '<li class="g">' + set.p13 + ' a 100 %: batería cargada, también se usa</li>' : '')
+           : '<li class="a">' + cut + ' a 100 %: reserva para ' + (off ? 'cuando el generador esté apagado' : 'los cortes de luz') + '</li>') + '</ul>';
+
+    function op(cod, act, sig, l, que, conv, ojo) {
+      return '<div class="gop' + (act ? ' on' : '') + '"><h3>' + cod + (act ? ' <small>En uso</small>' : '') + '</h3><p class="gsig">' + sig + '</p>' + (l ? cadena(l) : '') +
+        '<p>' + que + '</p><p><b>Conviene:</b> ' + conv + '</p><p><b>Tenga en cuenta:</b> ' + ojo + '</p></div>';
+    }
+    var T = {
+      '04': '<p>Es la decisión principal: fija el orden en que la casa usa los paneles, la batería y ' + F + '.</p><p class="gsig">Las letras vienen del inglés: <b>S</b> es sol (solar), <b>B</b> es batería (battery) y <b>U</b> es red (utility).' + (off ? ' En una casa sin red, la U es el generador.' : '') + '</p>' +
+        op('SBU', set.p04 === 'SBU', 'Sol, batería, ' + Fn.toLowerCase(), ORDEN.SBU,
+          'La casa usa primero los paneles. Si no alcanzan, completa con la batería. Pasa ' + aF + ' cuando la batería baja al valor del programa 12.',
+          off ? 'casi siempre en una casa sin red.' : 'para ahorrar, porque es la que menos compra a la red.',
+          off ? 'los programas 12 y 13 solo actúan con esta opción.' : 'un corte de luz puede llegar con la batería a medio gastar. Los programas 12 y 13 solo actúan con esta opción.') +
+        op('SUB', set.p04 === 'SUB', 'Sol, ' + Fn.toLowerCase() + ', batería', ORDEN.SUB,
+          'La casa usa primero los paneles y completa con ' + F + '. La batería solo alimenta la casa cuando ' + F + ' no está.',
+          off ? 'solo si el generador va a estar encendido muchas horas.' : 'si hay cortes seguidos y quiere tener la batería llena para esos momentos.',
+          off ? 'con el generador apagado, igual se gasta la batería.' : 'de noche la casa compra toda la energía a la red. Con la batería llena, el sol que sobra se pierde.') +
+        op('UTI', set.p04 === 'UTI', Fn + ' primero (utility)', ORDEN.UTI,
+          'La casa usa ' + F + ' todo el tiempo. Los paneles cargan la batería. Paneles y batería alimentan la casa solo cuando ' + F + ' no está.',
+          off ? 'solo mientras el generador está encendido.' : 'en casos puntuales, por ejemplo para dejar descansar la batería.',
+          off ? 'gasta combustible aunque haya sol.' : 'es la que más compra a la red: el sol no baja el consumo de la casa.'),
+      '05': '<p>Decide quién puede cargar la batería: solo los paneles, o también ' + F + '. No cambia de dónde saca energía la casa.</p><p class="gsig">Con el 04 en SBU, mientras la casa usa la batería solo la cargan los paneles. ' + (off ? 'El generador' : 'La red') + ' puede cargarla recién cuando la casa pasó ' + aF + '.</p>' +
+        op('OSO', set.p05 === 'OSO', 'Solo sol (only solar)', null,
+          'Solo los paneles cargan la batería. ' + (off ? 'El generador' : 'La red') + ' nunca la carga.',
+          off ? 'si tiene buen sol y no quiere gastar combustible en cargar.' : 'para ahorrar, sobre todo en verano: no paga por cargar la batería.',
+          'con varios días nublados la batería puede quedar baja.') +
+        op('CSO', set.p05 === 'CSO', 'Primero el sol (solar first)', null,
+          'Los paneles cargan primero. ' + (off ? 'El generador' : 'La red') + ' carga la batería solo cuando no hay sol.',
+          off ? 'si usa el generador de noche o en días sin sol.' : 'en invierno, o si quiere respaldo aunque no haya sol.',
+          off ? 'cargar con el generador gasta combustible.' : 'la energía de la red que entra a la batería también se paga, y una parte se pierde al guardarla.') +
+        op('SNU', set.p05 === 'SNU', 'Sol y ' + Fn.toLowerCase() + ' (solar and utility)', null,
+          'Los paneles y ' + F + ' cargan la batería al mismo tiempo.',
+          off ? 'para llenar rápido la batería mientras el generador está encendido.' : 'cuando necesita llenar rápido la batería, por ejemplo si viene un temporal.',
+          (off ? 'gasta más combustible' : 'es la que más compra a la red para cargar') + ', y la batería puede llenarse antes de aprovechar el sol.'),
+      '12': '<p>Es el piso de uso diario. Cuando la batería <b>baja</b> a este porcentaje, la casa deja de usarla y pasa ' + aF + '.</p>' +
+        (sinAC ? '<p class="gav">Su casa no tiene red ni generador, así que no hay a dónde pasar: la casa sigue con la batería hasta el ' + cut + ' %.</p>' : sbu ? '' : '<p class="gav">Ahora no actúa, porque el programa 04 está en ' + set.p04 + '. Solo funciona con SBU.</p>') +
+        '<div class="gop"><h3>Si lo sube</h3><p>Guarda más batería de reserva' + (off ? '' : ' para un corte') + ', pero usa más ' + F.replace(/^(el|la) /, '') + '.</p></div>' +
+        '<div class="gop"><h3>Si lo baja</h3><p>Aprovecha más la batería y usa menos ' + F.replace(/^(el|la) /, '') + ', pero queda menos reserva' + (off ? '' : ' si se corta la luz') + '.</p></div>' +
+        (sbu ? '<div class="gop on"><h3>Con su valor, ' + set.p12 + ' %</h3><p>Entre el ' + set.p12 + ' % y el ' + cut + ' % quedan ' + nf(reserva, 1) + ' kWh. Alcanzan para ' + dura(reserva) + ' de consumo base, sin sol ni equipos grandes.</p></div>' : ''),
+      '13': '<p>Es el punto de regreso. Después de pasar ' + aF + ' por el programa 12, la casa vuelve a usar la batería cuando esta <b>sube</b> a este porcentaje.</p>' +
+        (sinAC ? '<p class="gav">Sin red ni generador, casi no actúa.</p>' : sbu ? '' : '<p class="gav">Ahora no actúa, porque el programa 04 está en ' + set.p04 + '. Solo funciona con SBU.</p>') +
+        '<div class="gop"><h3>Si lo sube</h3><p>La batería se carga más antes de volver a usarse. La casa pasa más tiempo con ' + F + '.</p></div>' +
+        '<div class="gop"><h3>Si lo baja</h3><p>La casa vuelve antes a la batería, pero con menos carga. En invierno ayuda, porque cuesta más llenarla.</p></div>' +
+        (sbu ? '<div class="gop on"><h3>Con sus valores, ' + set.p12 + ' % y ' + set.p13 + ' %</h3><p>Entre los dos hay ' + nf(noche, 1) + ' kWh. Alcanzan para ' + dura(noche) + ' de consumo base sin sol.</p></div>' : '') +
+        '<p><b>Regla:</b> el 13 siempre debe ser mayor que el 12. Si quedan muy juntos, el inversor cambia a cada rato entre ' + F + ' y la batería.</p>',
+      '11': '<p>Es la última protección. Ninguna batería conviene vaciarla por completo, y este programa fija el mínimo: aquí, ' + cut + ' %.</p>' +
+        '<div class="gop"><h3>Si ' + F + ' está disponible</h3><p>La casa sigue con luz desde ' + F + '. No se nota.</p></div>' +
+        '<div class="gop"><h3>Si no ' + (off ? 'está el generador' : 'hay red') + '</h3><p>El inversor se apaga y la casa queda sin luz. Vuelve cuando ' + (off ? 'los paneles recuperan la batería o se enciende el generador' : 'vuelve la red o los paneles recuperan la batería') + '.</p></div>' +
+        '<p><b>No es lo mismo que el 12.</b> El 12 cambia ' + aF + ' y se ajusta según lo que usted quiera guardar. El 11 protege la batería. En este simulador está fijo; en su equipo, no lo cambie sin consultar a SurVolt.</p>'
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('#guia .gp'), function (d) {
+      var g = d.getAttribute('data-g');
+      d.querySelector('.resp').innerHTML = T[g];
+      $('gVal' + g).textContent = g === '04' ? set.p04 : g === '05' ? set.p05 : (g === '12' ? set.p12 : g === '13' ? set.p13 : cut) + ' %';
+    });
   }
 
   /* ---------- Modo simple ---------- */
@@ -2643,6 +2755,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
   window.irAPestana = irAPestana;
 
   function wirePestanas() {
+    $('btnGuia').addEventListener('click', function () { $('guia').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
     var barra = $('pestanas'), tabs = Array.prototype.slice.call(barra.children);
     var encabezado = document.querySelector('header.top');
     function medirBarras() {
@@ -2786,16 +2899,39 @@ header.top button:focus-visible{outline-color:var(--amber)}
   }
 
   /* ---------- Datos del equipo en el link ---------- */
+  // Link corto: ?c=inversor-batería-paneles-consumo-programas-12-13-casa[-extras]
+  //   programas: 04 (b SBU, s SUB, u UTI) y 05 (o OSO, c CSO, s SNU); casa: v verano o i invierno, r sin red, g con generador
+  //   extras, solo si no son los normales: t tarifa, k kWp, v sol de verano, w sol de invierno
+  // Los links largos de antes siguen sirviendo.
+  var COD04 = { b: 'SBU', s: 'SUB', u: 'UTI' }, COD05 = { o: 'OSO', c: 'CSO', s: 'SNU' };
+  function solNormal(kwp, temp) { return Math.round(kwp * EQ.solPorKwp[temp] * 10) / 10; }
+  function paramsLink() {
+    var q = new URLSearchParams(location.search), N = '(\\d+(?:\\.\\d+)?)';
+    var m = new RegExp('^' + [N, N, '(\\d+)', N, '([bsu])([ocs])', '(\\d+)', '(\\d+)', '([vi])(r?)(g?)'].join('-') + '((?:-[tkvw]\\d+(?:\\.\\d+)?)*)$').exec(q.get('c') || '');
+    if (!m) return q;
+    var x = {}, n = +m[3], kwp;
+    m[12].split('-').forEach(function (e) { if (e) x[e.charAt(0)] = e.slice(1); });
+    kwp = x.k || (n ? kwpDe(n) : cfg.pvKwp);
+    q = new URLSearchParams();
+    q.set('bat', m[2]); if (n) q.set('paneles', n);
+    q.set('kwp', kwp); q.set('pvv', x.v || solNormal(+kwp, 'summer')); q.set('pvi', x.w || solNormal(+kwp, 'winter'));
+    q.set('inv', m[1]); q.set('tarifa', x.t || 180); q.set('consumo', m[4]);
+    if (m[10]) q.set('red', 'no');
+    if (m[11]) q.set('gen', 'si');
+    q.set('p04', COD04[m[5]]); q.set('p05', COD05[m[6]]); q.set('p12', m[7]); q.set('p13', m[8]);
+    if (m[9] === 'i') q.set('temp', 'inv');
+    return q;
+  }
   var urlEq = false;
   function linkConEquipo() {
     try {
-      var q = new URLSearchParams(location.search);
+      var q = paramsLink();
       return ['inv', 'bat', 'paneles', 'red', 'gen', 'kwp', 'pvv', 'pvi'].some(function (k) { return q.has(k); });
     } catch (e) { return false; }
   }
   function applyUrlParams() {
     try {
-      var q = new URLSearchParams(location.search), v;
+      var q = paramsLink(), v;
       var g = function (k, a, b) { if (!q.has(k)) return null; var n = num(q.get(k), NaN); return isFinite(n) ? clamp(n, a, b) : null; };
       if ((v = g('paneles', 1, 40)) !== null) { inst.n = Math.round(v); urlEq = true; }
       if ((v = g('inv', 1, 50)) !== null) { var iv = EQ.inv.filter(function (x) { return x.kw === v; })[0]; if (iv) { inst.inv = iv.id; urlEq = true; } }
@@ -2818,10 +2954,12 @@ header.top button:focus-visible{outline-color:var(--amber)}
   }
   function equipoLink() {
     var base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://tupacleiva.github.io/simulador-inversor/';
-    var conPaneles = Math.abs(kwpDe(inst.n) - cfg.pvKwp) < 0.005 ? '&paneles=' + inst.n : '';
-    return base + '?bat=' + cfg.battKwh + conPaneles + '&kwp=' + cfg.pvKwp + '&pvv=' + cfg.pvDay.summer + '&pvi=' + cfg.pvDay.winter +
-      '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total + (set.offgrid ? '&red=no' : '') + (inst.gen ? '&gen=si' : '') +
-      '&p04=' + set.p04 + '&p05=' + set.p05 + '&p12=' + set.p12 + '&p13=' + set.p13 + (set.season === 'winter' ? '&temp=inv' : '');
+    var kwp = cfg.pvKwp, normal = Math.abs(kwpDe(inst.n) - kwp) < 0.005;
+    var letra = function (t, v) { return Object.keys(t).filter(function (k) { return t[k] === v; })[0]; };
+    return base + '?c=' + [cfg.invKw, cfg.battKwh, normal ? inst.n : 0, set.total, letra(COD04, set.p04) + letra(COD05, set.p05), set.p12, set.p13,
+      (set.season === 'winter' ? 'i' : 'v') + (set.offgrid ? 'r' : '') + (inst.gen ? 'g' : '')].join('-') +
+      (tariff !== 180 ? '-t' + tariff : '') + (normal ? '' : '-k' + kwp) +
+      (cfg.pvDay.summer !== solNormal(kwp, 'summer') ? '-v' + cfg.pvDay.summer : '') + (cfg.pvDay.winter !== solNormal(kwp, 'winter') ? '-w' + cfg.pvDay.winter : '');
   }
 
   /* ---------- Recordar los programas ---------- */
@@ -2844,7 +2982,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
   }
   function programasDelLink() {
     try {
-      var q = new URLSearchParams(location.search);
+      var q = paramsLink();
       return revisarProgramas({ p04: q.get('p04'), p05: q.get('p05'), p12: q.get('p12'), p13: q.get('p13'), season: q.get('temp') === 'inv' ? 'winter' : 'summer' });
     } catch (e) { return null; }
   }
@@ -3005,6 +3143,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
   }
   // Si cambia algo de la casa, lo que quedó en pantalla ya no corresponde.
   function datosCambiaron() {
+    renderGuia();
     refrescarPreguntas();
     $('cmpOut').hidden = true;
     $('linkOut').hidden = true;
