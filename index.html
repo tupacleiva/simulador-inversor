@@ -1448,7 +1448,7 @@ header.top button:focus-visible{outline-color:var(--amber)}
   function genVisible() { return inst.gen && (set.offgrid || !gridLive); }
   function nf(x, d) { return Number(x).toLocaleString('es-CL', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function kwh(x) { return Number(x).toLocaleString('es-CL', { maximumFractionDigits: 2 }); }
-  function money(x) { return '$' + Math.round(x).toLocaleString('es-CL'); }
+  function money(x) { var n = Math.round(x); return (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('es-CL'); }
   function num(v, def) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : def; }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function hours(h) {
@@ -3078,9 +3078,11 @@ header.top button:focus-visible{outline-color:var(--amber)}
     var AB = ['A', 'B'], t = [], de = function (n) { return filas.filter(function (f) { return f[0] === n; })[0]; };
     var fa = de('Ahorro estimado al mes'), fl = de('Horas sin luz en la casa'), fg = de('Energía del generador'), fm = de('Batería: nivel mínimo'), g;
     if (fl && (g = gana(fl)) >= 0) t.push('Con ' + AB[g] + ' la casa pasa menos tiempo sin luz (' + hours(fl[1][g]) + ' contra ' + hours(fl[1][1 - g]) + ').');
-    if (fa && (g = gana(fa)) >= 0) t.push(AB[g] + ' ahorra unos ' + money(Math.abs(fa[1][0] - fa[1][1])) + ' más al mes.');
+    if (fa && (g = gana(fa)) >= 0) t.push(fa[1][g] > 0 ? AB[g] + ' ahorra unos ' + money(Math.abs(fa[1][0] - fa[1][1])) + ' más al mes.' : AB[g] + ' gasta unos ' + money(Math.abs(fa[1][0] - fa[1][1])) + ' menos al mes.');
+    var bajoCero = fa ? AB.filter(function (x, i) { return fa[1][i] < 0; }) : [];
     if (set.offgrid && fg && (g = gana(fg)) >= 0) t.push(AB[g] + ' usa menos el generador.');
     if ((g = gana(fm)) >= 0) t.push(AB[g] + ' guarda más batería de reserva.');
+    if (bajoCero.length) t.push('El ahorro de ' + bajoCero.join(' y ') + ' es negativo: el inversor encendido y la batería gastan más energía que la que se aprovecha del sol.');
     $('cmpTexto').textContent = t.length ? t.join(' ') : 'En estas condiciones las dos dan casi el mismo resultado.';
     $('cmpNota').textContent = (set.season === 'summer' ? 'Verano' : 'Invierno') + (set.cloudy ? ' nublado' : ' despejado') + ', ' + (nd > 1 ? nd + ' días' : '1 día') + ', ' + nf(set.total, 1) + ' kWh al día, sin equipos extra.' +
       (inst.gen ? ' El generador se enciende y se apaga solo, según los programas 12 y 13.' : '');
