@@ -381,32 +381,20 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   .apl-row .apl{padding:3px 4px;min-height:44px;font-size:12.5px}
   .rng{margin:6px 0 2px}
 }
-/* Misiones guiadas */
-#misiones .misiones-lista{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:700px){#misiones .misiones-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#misiones article{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
-#misiones article h3{margin:0 0 8px}
-#misiones .m-plegar{display:none}
-#misiones .m-detalle > p:first-child{margin-top:0}
-@media not all and (min-width:700px){
-  #misiones article:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
-  #misiones article h3{grid-area:1 / 1;margin:0}
-  #misiones .m-estado{grid-area:2 / 1;margin:0}
-  #misiones .m-plegar{display:block;grid-area:1 / 2 / 3 / 3;padding:6px 10px}
-  #misiones .m-detalle{grid-column:1/-1;margin-top:8px}
-  #misiones .m-plegar[aria-expanded="false"] + .m-detalle{display:none}
-}
-#misiones ol{margin:8px 0;padding-left:22px;font-size:14px}
-#misiones p{margin:6px 0;font-size:14px;overflow-wrap:break-word}
-#misiones progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:var(--line)}
-#misiones progress::-webkit-progress-bar{background:var(--line)}
-#misiones progress::-webkit-progress-value{background:var(--green)}
-#misiones progress::-moz-progress-bar{background:var(--green)}
-#misiones .btn{font-size:14px;min-height:44px;max-width:100%;white-space:normal}
-#avisoMision{position:fixed;left:12px;right:12px;top:112px;z-index:30;max-width:480px;margin:0 auto;padding:12px;border-radius:10px;background:#1d6b3d;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(15,42,67,.3);pointer-events:none}
-#avisoMision.mal{background:#a1271f}
-#misiones .m-lograda{color:#1d6b3d}
-#misiones .m-fallida{color:#a1271f}
+/* Pregunte por su casa */
+.preg{border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--card)}
+.preg summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;list-style:none;font-size:15px;line-height:1.3}
+.preg summary::-webkit-details-marker{display:none}
+.preg summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--navy);border-bottom:2px solid var(--navy);transform:rotate(45deg) translate(-2px,-2px)}
+.preg[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.preg summary svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--navy);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.preg .resp{padding:0 12px 12px;font-size:14px}
+.preg .resp p{margin:8px 0 0}
+.preg .corta{margin:0;padding:10px 12px;border-radius:10px;background:var(--blue-l);font-size:16px;font-weight:700;color:var(--navy)}
+.preg .corta.si{background:var(--green-l);color:#174f2f}
+.preg .corta.no{background:var(--red-l);color:#7c1d17}
+.preg .corta.ojo{background:var(--amber-l);color:#5c4100}
+.preg .dias .btn{padding:4px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -464,9 +452,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   </div>
 </div>
 
-<div id="avisoMision" aria-hidden="true" hidden></div>
 <div class="pestanas" id="pestanas" role="tablist" aria-label="Secciones del simulador">
-  <button type="button" id="tab-casa" role="tab" aria-selected="true" aria-controls="inst casa controles mensajes genCard misiones">
+  <button type="button" id="tab-casa" role="tab" aria-selected="true" aria-controls="inst casa controles mensajes genCard preguntas">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>
     <span>Casa</span>
   </button>
@@ -735,76 +722,14 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     </section>
   </div>
 
-  <section class="card full" id="misiones">
-    <h2>Misiones guiadas</h2>
-    <p>Practique con su inversor simulado y revise cuánto ha avanzado.</p>
-    <div class="misiones-lista">
-      <article id="mision1">
-        <h3 id="misionTitulo1">1 · Ahorrar energía de la red</h3>
-        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle1" aria-describedby="misionTitulo1">Abrir</button>
-        <div class="m-detalle" id="misionDetalle1">
-          <p>Pase un día sin comprar más de 1 kWh a la red.</p>
-          <ol>
-            <li>Elija SBU y OSO. Prepare una batería con carga.</li>
-            <li>Pulse Empezar para partir desde el inicio del día.</li>
-            <li>Simule el día completo y vigile el consumo.</li>
-          </ol>
-          <button class="btn primary" data-mision="1">Empezar</button>
-          <p id="misionAvance1">0 de 24 horas</p>
-          <progress id="misionBarra1" max="1440" value="0" aria-labelledby="misionAvance1"></progress>
-        </div>
-        <p class="m-estado" id="misionEstado1" role="status">Pendiente.</p>
-      </article>
-      <article id="mision2">
-        <h3 id="misionTitulo2">2 · Cambiar el programa 12</h3>
-        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle2" aria-describedby="misionTitulo2">Abrir</button>
-        <div class="m-detalle" id="misionDetalle2">
-          <p>Entre al programa 12 y cambie su valor con los botones del inversor.</p>
-          <ol>
-            <li>En «El inversor», pulse ENTER y busque el 12 con las flechas.</li>
-            <li>Pulse ENTER, cambie el porcentaje con las flechas y confirme con ENTER.</li>
-            <li>Procure que el 12 quede bajo el 13.</li>
-          </ol>
-          <button class="btn primary" data-mision="2">Empezar</button>
-          <p id="misionAvance2">0 de 1 cambio</p>
-          <progress id="misionBarra2" max="1" value="0" aria-labelledby="misionAvance2"></progress>
-        </div>
-        <p class="m-estado" id="misionEstado2" role="status">Pendiente.</p>
-      </article>
-      <article id="mision3">
-        <h3 id="misionTitulo3">3 · Mantener la luz durante un corte</h3>
-        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle3" aria-describedby="misionTitulo3">Abrir</button>
-        <div class="m-detalle" id="misionDetalle3">
-          <p>Mantenga la casa encendida durante 3 horas simuladas sin red.</p>
-          <ol>
-            <li>Empiece temprano, con batería suficiente.</li>
-            <li>Pulse «Cortar la luz» y simule sin volver la luz.</li>
-            <li>Vigile la casa durante 3 horas.</li>
-          </ol>
-          <button class="btn primary" data-mision="3">Empezar</button>
-          <p id="misionAvance3">0 de 180 min</p>
-          <progress id="misionBarra3" max="180" value="0" aria-labelledby="misionAvance3"></progress>
-        </div>
-        <p class="m-estado" id="misionEstado3" role="status">Pendiente.</p>
-      </article>
-      <article id="mision4">
-        <h3 id="misionTitulo4">4 · Usar un equipo con energía propia</h3>
-        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle4" aria-describedby="misionTitulo4">Abrir</button>
-        <div class="m-detalle" id="misionDetalle4">
-          <p>Use un equipo que gasta harto durante 15 minutos simulados, solo con sol o batería.</p>
-          <ol>
-            <li>Elija SBU y OSO, con sol o batería suficiente.</li>
-            <li>Encienda el horno por 30 min desde los equipos.</li>
-            <li>Vigile el suministro durante 15 min seguidos.</li>
-          </ol>
-          <button class="btn primary" data-mision="4">Empezar</button>
-          <p id="misionAvance4">0 de 15 min</p>
-          <progress id="misionBarra4" max="15" value="0" aria-labelledby="misionAvance4"></progress>
-        </div>
-        <p class="m-estado" id="misionEstado4" role="status">Pendiente.</p>
-      </article>
-    </div>
-    <div class="row"><button class="btn" id="misionesReiniciar">Reiniciar misiones</button></div>
+  <section class="card full" id="preguntas">
+    <h2>Pregunte por su casa</h2>
+    <p class="hint" style="margin:0">Toque una pregunta. La respuesta se calcula con su equipo, su consumo y los programas que tiene ahora.</p>
+    <details class="preg" data-p="noche"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><span id="pregNoche">Si se corta la luz en la noche, ¿llego hasta la mañana?</span></summary><div class="resp" aria-live="polite"></div></details>
+    <details class="preg" data-p="juntos"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg><span>¿Qué equipos puedo prender juntos sin la red?</span></summary><div class="resp" aria-live="polite"></div></details>
+    <details class="preg" data-p="nublada"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1 0-8 5.5 5.5 0 0 1 10.5 1A3.5 3.5 0 0 1 17 18z"/></svg><span>¿Qué pasa en una semana nublada de invierno?</span></summary><div class="resp" aria-live="polite"></div></details>
+    <details class="preg" data-p="conviene" id="pregConviene"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8"/></svg><span>¿Qué configuración me conviene?</span></summary><div class="resp" aria-live="polite"></div></details>
+    <details class="preg" data-p="crecer"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h13v11H4zM17 11h3v3h-3M10.5 10v5M8 12.5h5"/></svg><span>¿Me sirve agregar más batería o más paneles?</span></summary><div class="resp" aria-live="polite"></div></details>
   </section>
 
   <section class="card full" id="comparar">
@@ -1529,9 +1454,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (lcd.screen === 'home') { lcd.screen = 'menu'; }
     else if (lcd.screen === 'menu') { lcd.screen = 'edit'; lcd.pending = getVal(PROGS[lcd.idx]); }
     else if (lcd.screen === 'edit') {
-      var anterior12 = set.p12;
       setVal(PROGS[lcd.idx], lcd.pending);
-      if (PROGS[lcd.idx] === '12') revisarMisiones(anterior12);
       lcd.screen = 'menu'; lcd.pending = null;
       afterProgramChange();
     }
@@ -1808,7 +1731,6 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       }
     }
     if (lcd.screen === 'home') lcdRender();
-    revisarMisiones();
   }
 
   /* ---------- Cuánto dura la casa sin red ni generador ---------- */
@@ -2171,7 +2093,6 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     for (var i = 0; i < n && !sim.done; i++) {
       if (set.spikeKw && sim.t >= picoHasta) set.spikeKw = 0;
       avanzarEquipos(); autoGen(); sim.step();
-      revisarMisiones();
     }
     render();
     if (sim.done) {
@@ -2185,149 +2106,145 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     requestAnimationFrame(loop);
   }
 
-  /* ---------- Misiones guiadas ---------- */
-  var misionesClave = 'survolt-sim-misiones';
-  var misionesLogradas = [false, false, false, false];
-  var misionesActivas = [null, null, null, null];
-  var misionesMetas = [1440, 1, 180, 15];
-  var avisoReloj = 0;
-
-  function mensajeMision(i, mensaje, clase) {
-    var estado = $('misionEstado' + (i + 1));
-    estado.textContent = mensaje;
-    estado.className = 'm-estado' + (clase ? ' ' + clase : '');
-    if (clase === 'm-lograda') {
-      var visto = document.createElement('span');
-      visto.setAttribute('aria-hidden', 'true');
-      visto.textContent = '✓ ';
-      estado.insertBefore(visto, estado.firstChild);
+  /* ---------- Pregunte por su casa ---------- */
+  // Corre días completos aparte, sin tocar la simulación en pantalla. «corte» dice si en el minuto t no hay red.
+  function simularCasa(o) {
+    var k = o.cfg || cfg, u = JSON.parse(JSON.stringify(set)), c = o.prog || set, r = { dias: [], sinLuz: 0, desde: -1, socCorte: 0 };
+    u.p04 = c.p04; u.p05 = c.p05; u.p12 = c.p12 || set.p12; u.p13 = c.p13 || set.p13;
+    u.season = o.season || set.season; u.cloudy = !!o.cloudy; u.soc0 = 100;
+    u.extraKw = 0; u.spikeKw = 0; u.modo0 = null; u.off0 = false; u.hasGen = false; u.genAuto = false;
+    var gen = false;
+    for (var d = 0; d < o.dias; d++) {
+      u.gridUp = !set.offgrid || gen; u.acSrc = set.offgrid ? 'gen' : 'red';
+      var s = E.createSim(k, u);
+      while (!s.done) {
+        var t = d * 1440 + s.t, enCorte = !!o.corte && t >= o.corte[0] && t < o.corte[1], red = !set.offgrid && !enCorte;
+        if (red || !inst.gen || !o.gen || enCorte) gen = false;
+        else if (!gen && s.socPct() <= u.p12) gen = true;
+        else if (gen && s.socPct() >= u.p13) gen = false;
+        u.gridUp = red || gen; u.acSrc = red ? 'red' : 'gen';
+        if (o.corte && t === o.corte[0]) r.socCorte = s.socPct();
+        var fl = s.step();
+        if (enCorte && !fl.served) { r.sinLuz++; if (r.desde < 0) r.desde = t % 1440; }
+      }
+      r.dias.push(s.summary(tariff));
+      u.soc0 = clamp(s.socPct(), 0, 100); u.modo0 = s.st.mode; u.off0 = s.st.off;
     }
+    r.soc = s.socPct();
+    return r;
   }
-
-  function mostrarDetalleMision(boton, abierta) {
-    boton.setAttribute('aria-expanded', abierta ? 'true' : 'false');
-    boton.textContent = abierta ? 'Cerrar' : 'Abrir';
-  }
-
-  function avanceMision(i, minutos, texto) {
-    var barra = $('misionBarra' + (i + 1));
-    var avance = $('misionAvance' + (i + 1));
-    if (barra.value !== minutos) barra.value = minutos;
-    if (avance.textContent !== texto) avance.textContent = texto;
-  }
-
-  function guardarMisiones() {
-    try { localStorage.setItem(misionesClave, JSON.stringify(misionesLogradas)); } catch (e) {}
-  }
-
-  function terminarMision(i, lograda, mensaje) {
-    misionesActivas[i] = null;
-    if (lograda) {
-      misionesLogradas[i] = true;
-      guardarMisiones();
-      avanceMision(i, misionesMetas[i], 'Objetivo completo');
+  // Corte de las 20:00 a las 8:00. La batería puede ir en ciclos de varios días: se prueban cuatro noches y queda la peor.
+  function noche(prog, k) {
+    var peor = null;
+    for (var n = 2; n < 6; n++) {
+      var x = simularCasa({ dias: n + 2, corte: [n * 1440 + 1200, (n + 1) * 1440 + 480], prog: prog, cfg: k, gen: true });
+      if (!peor || x.sinLuz > peor.sinLuz || (x.sinLuz === peor.sinLuz && x.socCorte < peor.socCorte)) peor = x;
     }
-    mensajeMision(i, (lograda ? '¡Misión lograda! ' : 'Misión fallida. ') + mensaje, lograda ? 'm-lograda' : 'm-fallida');
-    $('mision' + (i + 1)).querySelector('[data-mision]').disabled = lograda;
-    var av = $('avisoMision');   // se ve aunque la misión esté en otra pestaña
-    av.textContent = 'Misión ' + (i + 1) + (lograda ? ' lograda. ' : ' fallida. ') + mensaje;
-    av.className = lograda ? '' : 'mal'; av.hidden = false;
-    clearTimeout(avisoReloj); avisoReloj = setTimeout(function () { av.hidden = true; }, 6000);
+    return peor;
   }
-
-  function prepararMision(i) {
-    misionesActivas[i] = null;
-    $('mision' + (i + 1)).querySelector('[data-mision]').disabled = misionesLogradas[i];
-    avanceMision(i, misionesLogradas[i] ? misionesMetas[i] : 0, misionesLogradas[i] ? 'Objetivo completo' : ['0 de 24 horas', '0 de 1 cambio', '0 de 180 min', '0 de 15 min'][i]);
-    mensajeMision(i, misionesLogradas[i] ? '¡Misión lograda!' : 'Pendiente.', misionesLogradas[i] ? 'm-lograda' : '');
+  // Ahorro de un mes con el promedio de siete días seguidos (el primer día no cuenta, porque parte con la batería llena).
+  function ahorroMes(o) {
+    o.dias = 8;
+    var s = sumaDias(simularCasa(o).dias.slice(1));
+    return (s.loadKwh * tariff - s.cost - s.battUsedKwh * tariff) / 7 * 30;
   }
+  function largo(h) { return h >= 24 ? nf(h / 24, 1) + ' días' : hours(h); }
+  function cien(x) { return Math.round(x / 100) * 100; }
+  function progsRecomendados() {
+    return (set.offgrid ? E.SCENARIOS_OFF : E.SCENARIOS).filter(function (s) { return s.temporada === set.season && (s.nombre !== 'Con generador' || inst.gen); });
+  }
+  function estacion() { return set.season === 'summer' ? 'verano' : 'invierno'; }
+  function corta(tipo, txt) { return '<p class="corta ' + tipo + '">' + txt + '</p>'; }
+  function hint(txt) { return '<p class="hint">' + txt + '</p>'; }
 
-  function iniciarMisiones() {
-    try {
-      var guardadas = JSON.parse(localStorage.getItem(misionesClave) || 'null');
-      if (Array.isArray(guardadas)) {
-        misionesLogradas = misionesLogradas.map(function (v, i) { return guardadas[i] === true; });
+  var RESPUESTAS = {
+    noche: function () {
+      var r = noche(), h = r.sinLuz === 0, txt, base = hint('Día despejado de ' + estacion() + ', de 20:00 a 8:00, solo con el consumo base' + (inst.gen ? ' y sin usar el generador' : '') + '. Es la peor de cuatro noches.');
+      if (h) return corta('si', 'Sí, llega hasta la mañana.') + '<p>A las 20:00 la batería está en ' + nf(r.socCorte, 0) + ' % y alcanza para las 12 horas.</p>' + base;
+      txt = corta('no', 'No. La casa queda sin luz cerca de las ' + E.hhmm(Math.round(r.desde / 10) * 10 % 1440) + '.') + '<p>A las 20:00 la batería está en ' + nf(r.socCorte, 0) + ' % y no alcanza para las 12 horas.</p>';
+      var otra = progsRecomendados().filter(function (s) { return !isActive(s) && noche(s).sinLuz === 0; })[0];
+      if (otra) txt += '<p><b>Qué puede hacer:</b> con «' + otra.nombre + '» sí llegaría hasta la mañana.</p>';
+      else {
+        var mas = EQ.bat.filter(function (b) { return b.kwh > cfg.battKwh && noche(null, conBateria(b)).sinLuz === 0; })[0];
+        txt += '<p><b>Qué puede hacer:</b> gastar menos en la noche' + (mas ? ', o tener una batería de ' + kwh(mas.kwh) + ' kWh, que sí alcanzaría' : '') + (inst.gen ? ', o encender el generador' : '') + '.</p>';
       }
-    } catch (e) {}
-    misionesLogradas.forEach(function (v, i) { prepararMision(i); });
-    $('misiones').addEventListener('click', function (e) {
-      var plegar = e.target.closest('.m-plegar');
-      if (plegar) {
-        mostrarDetalleMision(plegar, plegar.getAttribute('aria-expanded') === 'false');
-        return;
-      }
-      var id = e.target.getAttribute('data-mision');
-      if (!id) return;
-      var i = Number(id) - 1;
-      if (misionesLogradas[i]) return;
-      if ((i === 0 && sim.st.t > 0) || (i !== 1 && sim.st.done)) {
-        misionesActivas[i] = null;
-        resetSim();
-      }
-      prepararMision(i);
-      mostrarDetalleMision($('mision' + id).querySelector('.m-plegar'), true);
-      misionesActivas[i] = { sim: sim, dia: dayN, t: sim.st.t, minutos: 0, equipo: null, usado: 0 };
-      mensajeMision(i, 'En curso. ' + ['Simule el día completo.', 'Cambie el valor con ENTER y las flechas.', 'Corte la luz y simule.', 'Encienda un equipo y simule.'][i]);
+      return txt + base;
+    },
+    juntos: function () {
+      var base = 0, i, j;
+      for (i = 0; i < 24; i++) base = Math.max(base, E.loadKw(set.shape, set.total, i));
+      var deBat = cfg.maxDisKw * cfg.effDis - cfg.idleKw, tope = Math.min(cfg.invKw, deBat) - base;
+      var si = [], no = [], n = function (a, b) { return a.nombre + (b ? ' + ' + b.nombre.toLowerCase() : ''); };
+      for (i = 0; i < EQUIPOS.length; i++) for (j = i + 1; j < EQUIPOS.length; j++) (EQUIPOS[i].kw + EQUIPOS[j].kw <= tope + 1e-9 ? si : no).push(n(EQUIPOS[i], EQUIPOS[j]));
+      var solos = EQUIPOS.filter(function (q) { return q.kw <= tope + 1e-9; });
+      if (!solos.length) return corta('no', 'Ninguno de los que gastan harto.') + '<p>Sobre el consumo base quedan ' + nf(Math.max(0, tope), 1) + ' kW.</p>';
+      var lista = function (l) { return l.join(', '); };
+      return corta(no.length ? 'ojo' : 'si', !si.length ? 'Uno a la vez.' : no.length ? 'Algunos sí, de a dos.' : 'Dos cualquiera, sí.') +
+        '<p>Además del consumo base puede usar hasta <b>' + nf(tope, 1) + ' kW</b>. El límite lo pone ' + (deBat < cfg.invKw ? 'la batería' : 'el inversor') + '.</p>' +
+        (si.length && no.length ? '<p><b>Sí:</b> ' + lista(si) + '.</p>' : '') + (no.length ? '<p><b>Juntos no:</b> ' + lista(no) + '.</p>' : '') +
+        hint('De noche y sin red. Si se pasa, el inversor corta la luz para protegerse. Revise la potencia en la etiqueta de sus equipos.');
+    },
+    nublada: function () {
+      var r = simularCasa({ dias: 7, season: 'winter', cloudy: true, gen: true }), s = sumaDias(r.dias);
+      var parte = s.loadKwh > 0 ? s.pvTotal / s.loadKwh * 100 : 0, sol = '<p>El sol produce ' + nf(s.pvTotal / 7, 1) + ' kWh al día y la casa gasta ' + nf(set.total, 1) + ' kWh.</p>';
+      var pie = hint('Siete días seguidos, partiendo con la batería llena y con los programas que tiene ahora.');
+      if (!set.offgrid) return corta('ojo', 'La casa sigue con luz, pero compra ' + nf(s.gridKwh, 0) + ' kWh a la red.') + sol + (tariff > 0 ? '<p>Son unos <b>' + money(cien(s.cost)) + '</b> en la semana. La batería termina en ' + nf(s.finalSoc, 0) + ' %.</p>' : '') + pie;
+      if (s.hBlackout > 0.05) return corta('no', 'Quedaría unos ' + largo(s.hBlackout) + ' sin luz en la semana.') + sol + '<p><b>Qué puede hacer:</b> gastar menos esos días' + (inst.gen ? '' : ' o tener un generador de respaldo') + '.</p>' + pie;
+      return corta(inst.gen && s.genKwh > 0.05 ? 'ojo' : 'si', inst.gen && s.genKwh > 0.05 ? 'No queda sin luz, pero necesita el generador.' : 'Pasa la semana sin quedarse sin luz.') + sol + (inst.gen ? '<p>El generador entrega unos ' + nf(s.genKwh, 0) + ' kWh en la semana.</p>' : '') + pie;
+    },
+    conviene: function () {
+      var l = progsRecomendados().map(function (s) {
+        var n = noche(s);
+        return { s: s, a: cien(ahorroMes({ prog: s })), luz: 12 - n.sinLuz / 60 };
+      });
+      var masA = l.slice().sort(function (x, y) { return y.a - x.a; })[0], cumple = l.filter(function (x) { return x.luz > 11.99; }).sort(function (x, y) { return y.a - x.a; })[0];
+      var txt = cumple === masA ? corta('si', '«' + masA.s.nombre + '»: ahorra más y aguanta toda la noche sin red.')
+        : corta('ojo', 'Para ahorrar, «' + masA.s.nombre + '».' + (cumple ? ' Para los cortes, «' + cumple.s.nombre + '».' : ''));
+      return txt + '<table class="dias"><tr><th>Configuración</th><th>Ahorro al mes</th><th>Corte de noche</th></tr>' + l.map(function (x) {
+        return '<tr><td>' + x.s.nombre + '<br>' + (isActive(x.s) ? '<small>En uso</small>' : '<button class="btn" data-usar="' + x.s.id + '">Usar</button>') + '</td><td>' + money(Math.max(0, x.a)) + '</td><td>' + (x.luz > 11.99 ? 'Aguanta' : hours(x.luz) + ' con luz') + '</td></tr>';
+      }).join('') + '</table>' + hint('Días despejados de ' + estacion() + '. El corte es de 20:00 a 8:00, solo con el consumo base, en la peor de cuatro noches.');
+    },
+    crecer: function () {
+      var bat = EQ.bat.filter(function (b) { return b.kwh > cfg.battKwh; })[0], cabe = inst.n + 2 <= invSel().maxPan, ops = [];
+      if (bat) ops.push(['Batería de ' + kwh(bat.kwh) + ' kWh', conBateria(bat)]);
+      if (cabe) ops.push(['Dos paneles más', conPaneles(2)]);
+      var mide = set.offgrid ? function (k) { return sumaDias(simularCasa({ dias: 7, season: 'winter', cloudy: true, cfg: k }).dias).hBlackout; }
+        : function (k) { return ['summer', 'winter'].reduce(function (t, e) { return t + ahorroMes({ season: e, cfg: k }) / 2; }, 0); };
+      var hoy = mide(cfg), filas = ops.map(function (o) { return { n: o[0], v: mide(o[1]) }; });
+      if (!filas.length) return corta('ojo', 'Ya tiene lo máximo que este simulador permite.');
+      var mejora = function (f) { return set.offgrid ? hoy - f.v : f.v - hoy; }, m = filas.slice().sort(function (a, b) { return mejora(b) - mejora(a); })[0];
+      var vale = mejora(m) > (set.offgrid ? 1 : 1000), v = function (x) { return set.offgrid ? largo(x) : money(cien(Math.max(0, x))); };
+      return corta(vale ? 'si' : 'ojo', vale ? 'Lo que más ayuda: ' + m.n.charAt(0).toLowerCase() + m.n.slice(1) + '.' : 'Casi no cambia. Con lo que gasta hoy, su equipo está bien.') +
+        '<table class="dias"><tr><th>Equipo</th><th>' + (set.offgrid ? 'Sin luz en una semana nublada' : 'Ahorro al mes') + '</th></tr><tr><td>El que tiene</td><td>' + v(hoy) + '</td></tr>' +
+        filas.map(function (f) { return '<tr><td>' + f.n + '</td><td>' + v(f.v) + '</td></tr>'; }).join('') + '</table>' + (cabe ? '' : '<p>Con este inversor ya no se pueden agregar dos paneles más.</p>') +
+        hint(set.offgrid ? 'Semana nublada de invierno, sin usar el generador.' : 'Promedio entre días despejados de verano y de invierno, con los programas que tiene ahora. No incluye lo que cuestan los equipos.' + (bat ? ' Más batería también da más respaldo en los cortes.' : ''));
+    }
+  };
+  function conBateria(b) {
+    var k = JSON.parse(JSON.stringify(cfg)), chg = invSel().chg;
+    k.battKwh = b.kwh; k.maxDisKw = b.dis; k.maxChargeKw = b.chg ? Math.min(chg, b.chg) : chg;
+    return k;
+  }
+  function conPaneles(n) {
+    var k = JSON.parse(JSON.stringify(cfg)), f = (cfg.pvKwp + kwpDe(n)) / cfg.pvKwp;
+    k.pvKwp *= f; k.pvDay.summer *= f; k.pvDay.winter *= f;
+    return k;
+  }
+  function responder(d) { d.querySelector('.resp').innerHTML = RESPUESTAS[d.getAttribute('data-p')](); }
+  var pregReloj = 0;
+  function refrescarPreguntas() {   // si cambia algo de la casa, las respuestas abiertas se calculan de nuevo
+    $('pregNoche').textContent = set.offgrid ? '¿La batería alcanza para toda la noche?' : 'Si se corta la luz en la noche, ¿llego hasta la mañana?';
+    $('pregConviene').hidden = set.offgrid;
+    clearTimeout(pregReloj);
+    pregReloj = setTimeout(function () { Array.prototype.forEach.call($('preguntas').querySelectorAll('.preg[open]'), responder); }, 200);
+  }
+  function wirePreguntas() {
+    Array.prototype.forEach.call($('preguntas').querySelectorAll('.preg'), function (d) {
+      d.addEventListener('toggle', function () { if (d.open) responder(d); });
     });
-    $('misionesReiniciar').addEventListener('click', function () {
-      misionesLogradas = [false, false, false, false];
-      misionesLogradas.forEach(function (v, i) { prepararMision(i); });
-      guardarMisiones();
-    });
-  }
-
-  function revisarMisiones(anterior12) {
-    if (!sim) return;
-    var st = sim.st, fl = st.flow;
-    var ocultas = [set.offgrid, set.offgrid && !inst.gen, set.offgrid, false];
-    misionesActivas.forEach(function (m, i) {
-      $('mision' + (i + 1)).hidden = !!ocultas[i];
-      if (!m) return;
-      if (m.sim !== sim && m.sim.st.done && dayN === m.dia + 1) {
-        m.sim = sim; m.dia = dayN; m.t = 0;
-      }
-      if (ocultas[i] || (i !== 1 && m.sim !== sim)) {
-        terminarMision(i, false, 'Cambió la instalación o reinició el día. Intente de nuevo.');
-        return;
-      }
-      if (i === 1) {
-        if (typeof anterior12 === 'number') {
-          terminarMision(i, set.p12 !== anterior12, set.p12 !== anterior12 ? 'El programa 12 quedó en ' + set.p12 + ' %.' : 'El porcentaje sigue igual. Intente de nuevo.');
-        }
-        return;
-      }
-      if (st.t === m.t) return;
-      m.t = st.t;
-      if (i === 0) {
-        var compra = Math.max(0, st.acc.gridKwh - st.acc.genHouse - st.acc.genCharge);
-        avanceMision(i, st.t, hours(st.t / 60) + ' de 24 h · ' + kwh(compra) + ' de 1 kWh');
-        if (compra > 1 + 0.000000001) terminarMision(i, false, 'Compró más de 1 kWh a la red.');
-        else if (st.done) terminarMision(i, true, 'Compró ' + kwh(compra) + ' kWh en todo el día.');
-      } else if (i === 2) {
-        if (!gridLive && fl.served && !st.off) m.minutos++;
-        else if (!gridLive || m.minutos > 0) {
-          terminarMision(i, false, gridLive ? 'Volvió la luz antes de las 3 horas.' : 'La casa quedó sin luz.');
-          return;
-        }
-        avanceMision(i, m.minutos, m.minutos + ' de 180 min');
-        if (m.minutos >= 180) terminarMision(i, true, 'Su casa tuvo luz durante 3 horas de corte.');
-      } else {
-        if (!m.equipo) {
-          m.equipo = EQUIPOS.filter(function (q) { return q.hasta >= st.t; })[0] || null;
-        }
-        if (m.equipo) {
-          var q = m.equipo;
-          if (q.hasta < st.t || q.usado <= m.usado || !fl.served || st.off || fl.gH + fl.gB > 0.000001 || fl.pvH + fl.bH <= 0) {
-            terminarMision(i, false, 'El equipo se apagó, faltó energía o entró energía de la red o del generador.');
-            return;
-          }
-          m.usado = q.usado;
-          m.minutos++;
-          avanceMision(i, m.minutos, m.minutos + ' de 15 min');
-          if (m.minutos >= 15) terminarMision(i, true, 'El equipo funcionó 15 minutos con sol o batería.');
-        }
-      }
-      if (st.done && dayN >= daysTarget && misionesActivas[i]) terminarMision(i, false, 'Terminó el día antes de completar el objetivo.');
+    $('preguntas').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-usar]'); if (!b) return;
+      loadScenario(b.getAttribute('data-usar'));
     });
   }
 
@@ -2967,6 +2884,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
   // Si cambia algo de la casa, lo que quedó en pantalla ya no corresponde.
   function datosCambiaron() {
+    refrescarPreguntas();
     $('cmpOut').hidden = true;
     $('linkOut').hidden = true;
     if (!$('qrBox').hidden) dibujarQr();
@@ -3171,7 +3089,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     renderEscenarios(); renderLegend(); syncSimple(); renderProgTable(); renderRuleWarning();
     wirePanel(); wire(); wirePestanas(); wireInstalar(); wireSetup(); wireCompartir(); wireComparar(); renderSeguro();
     renderInstTxt();
-    iniciarMisiones();
+    wirePreguntas();
+    try { localStorage.removeItem('survolt-sim-misiones'); } catch (e) {}
     resetSim();
     if (set.offgrid) loadScenario(inst.gen ? 'off-gen-ver' : 'off-sol-ver');   // casa sin red: parte con su configuración recomendada
     var delLink = programasDelLink();
