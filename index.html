@@ -795,7 +795,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       done: false,
       events: [],
       hist: [],
-      outages: [],          // tramos [inicio, fin] de corte, en minutos
+      outages: !set.offgrid && !set.gridUp ? [[0, null]] : [],   // tramos [inicio, fin] de corte, en minutos (puede venir del día anterior)
       flow: { pv: 0, pvH: 0, pvB: 0, bH: 0, gH: 0, gB: 0, lost: 0, load: 0, served: true, gridUp: true, off: false },
       acc: {
         gridKwh: 0, gridHouseKwh: 0, gridChargeKwh: 0,
@@ -847,7 +847,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       /* --- cambios de red (corte / vuelta) --- */
       if (gridUp !== st.prevGridUp) {
         if (!gridUp) {
-          st.outages.push([st.t, null]);
+          if (!set.offgrid) st.outages.push([st.t, null]);   // sin red, apagar el generador no es un corte
           if (st.prevSrc === 'gen') {
             ev('info', 'Se apagó el generador. ' + (pv >= load ? 'Los paneles alimentan la casa.' : 'La batería alimenta la casa.'));
           } else if (socPct() <= cfg.cutoff + 0.01 && pv < load) {
@@ -2134,7 +2134,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       });
     });
     $('eqBattSel').addEventListener('change', function () {
-      if (this.value !== 'custom') { $('eqBatt').value = this.value; readEquipo(true); }
+      if (this.value === 'custom') return;
+      var kw = parseFloat(this.value), b = EQ.bat.filter(function (x) { return x.kwh === kw; })[0], chg = invSel().chg;
+      $('eqBatt').value = this.value;
+      $('eqMaxChg').value = b && b.chg ? Math.min(chg, b.chg) : chg;   // cada batería tiene su carga máxima
+      readEquipo(true);
     });
     $('btnLink').addEventListener('click', function () {
       var u = equipoLink(), out = $('linkOut'), b = this;

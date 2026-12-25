@@ -2,7 +2,7 @@
 /* Funcionamiento sin conexión del simulador SurVolt.
    La página se busca primero en internet (así siempre llega la última versión)
    y, si no hay conexión, se usa la copia guardada. */
-var VERSION = 'survolt-sim-v16';
+var VERSION = 'survolt-sim-v17';
 var ARCHIVOS = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -11,7 +11,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k.indexOf('survolt-sim-') === 0 && k !== VERSION;   /* no tocar lo de otras apps del mismo sitio */ }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
