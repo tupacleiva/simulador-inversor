@@ -47,8 +47,11 @@ Con el equipo en el link, el cliente no ve la pantalla de «¿Cuál es su instal
 | `pvv` / `pvi` | sol de un día de verano / invierno (kWh) |
 | `tarifa` | $ por kWh |
 | `consumo` | consumo diario de la casa (kWh) |
+| `p04` / `p05` | programas 04 (`SBU`, `SUB`, `UTI`) y 05 (`OSO`, `CSO`, `SNU`); van juntos |
+| `p12` / `p13` | porcentajes de los programas 12 y 13 |
+| `temp` | `inv` para partir en invierno |
 
-También se genera desde la app: «Su equipo y la tarifa» > «Copiar link».
+También se genera desde la app: «Compartir esta casa», con link, WhatsApp o código QR.
 
 ## Si cambia algo más adelante
 
@@ -59,5 +62,12 @@ La página siempre se busca primero en internet, así que los cambios en `index.
 1. Secuencia de botones del GENII para entrar a los ajustes.
 2. Con SBU en "modo red", el FV sigue alimentando la casa y el sobrante carga la batería.
 3. Con SBU, la red solo carga la batería (programa 05) cuando la casa está en "modo red".
-4. Rangos del programa 12 (30 a 90 %) y del 13 (35 a 100 %) en pasos de 5 %.
+4. Rangos del programa 12 (30 a 90 %) y del 13 (35 a 100 %): son los que usa la app. El manual permite 5 a 95 % y 10 a 100 %, en pasos de 5 %.
 5. El inversor vuelve a encender cuando la batería llega a 30 % tras apagarse por batería baja.
+6. Consumo propio del inversor: 50 W. El fabricante no lo publica; conviene medirlo. Se cambia en «Su equipo y la tarifa».
+
+## Datos tomados de las fichas
+
+- Rendimiento al usar la batería: 93 % (eficiencia máxima, manual IVEM6048-II).
+- Descarga máxima continua: 5,12 kWh, 100 A; 8,75 kWh, 120 A (6 kW); 14,3 kWh, 150 A (7,5 kW); 23,5 kWh, 200 A (10 kW).
+- Paso a la red por sobrecarga: programa 14, desactivado de fábrica (manual IVEM6048-II, pág. 26).

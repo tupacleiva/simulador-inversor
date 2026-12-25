@@ -36,13 +36,30 @@ header.top{background:var(--navy);color:#fff;padding:12px 16px;display:flex;alig
 .top .sub{font-size:13px;opacity:.8;margin-left:auto;text-align:right;line-height:1.2}
 main{max-width:1080px;margin:0 auto;padding:12px;display:grid;gap:12px}
 .col{display:grid;gap:12px;align-content:start;min-width:0}
+.pestanas,.resumen-vacio{display:none}
+@media not all and (min-width:700px){
+  .pestanas{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.35fr) minmax(0,.95fr);gap:4px;padding:4px 8px;background:var(--navy);position:sticky;top:var(--alto-encabezado,50px);z-index:19}
+  .pestanas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:48px;padding:2px;border:0;border-radius:8px;background:var(--navy2);color:var(--card);font:700 12px/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
+  .pestanas svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .pestanas button[aria-selected="true"]{background:var(--card);color:var(--navy);box-shadow:inset 0 -3px var(--amber)}
+  .pestanas button:not([aria-selected="true"]):focus-visible{outline-color:var(--card)}
+  .pestanas button:focus-visible{outline:2px solid var(--navy);outline-offset:-4px}
+  main > .col{display:contents}
+  main > .card,main > .col > .card{min-width:0;scroll-margin-top:var(--alto-barras,102px)}
+  main .oculta-pestana,main #resumen.oculta-pestana{display:none}
+  #resumen:not(.oculta-pestana){display:block}
+  #resumen:not(.on) > :not(h2):not(.resumen-vacio){display:none}
+  #resumen:not(.on) > .resumen-vacio{display:block}
+  #inversor .lcd .big{font-size:clamp(36px,10vw,60px)}
+  #resumen .dias{overflow-wrap:anywhere}
+}
 @media(min-width:900px){main{grid-template-columns:1.1fr 1fr;padding:16px;gap:16px}.col{gap:16px}.full{grid-column:1/-1}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(15,42,67,.05)}
-.card h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
-.card h3{margin:12px 0 6px;font-size:15px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(12px,3vw,16px);box-shadow:0 1px 2px rgba(15,42,67,.05)}
+.card h2{margin:0 0 10px;font-size:18px;line-height:1.25;color:var(--navy)}
+.card h3{margin:12px 0 8px;font-size:15px;line-height:1.3;color:var(--navy)}
 .hint{font-size:13px;color:var(--grey)}
 button,select,input{font:inherit}
-button{cursor:pointer}
+button{cursor:pointer;min-height:44px}
 .btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--navy);background:#fff;color:var(--navy);font-weight:600}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--navy);color:#fff}
@@ -51,7 +68,7 @@ button{cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .row label{font-size:14px;color:var(--grey)}
 .seg{display:inline-flex;border:1px solid var(--navy);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:9px 14px;min-height:42px;color:var(--navy);font-weight:600}
+.seg button{border:0;background:#fff;padding:9px 14px;min-height:44px;color:var(--navy);font-weight:600}
 .seg button+button{border-left:1px solid var(--navy)}
 .seg button.on{background:var(--navy);color:#fff}
 input[type=number],select{min-height:42px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;max-width:100%}
@@ -62,6 +79,8 @@ input[type=range]{width:100%;accent-color:var(--navy)}
 .reloj{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
 .reloj #clock{font-size:34px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
 .reloj #clockSub{font-size:14px;color:var(--grey)}
+#btnPlay{width:100%;min-height:56px;font-size:20px;background:var(--amber);border-color:var(--amber);color:var(--navy)}
+#btnOutage.warn{background:#fff;border-color:var(--red);color:var(--red)}
 #casaSvg{width:100%;height:auto;display:block}
 #casaSvg text{font-family:inherit}
 .nlabel{font-size:12px;font-weight:700;fill:#16222e;text-anchor:middle}
@@ -125,28 +144,61 @@ summary{cursor:pointer;font-weight:600;color:var(--navy);padding:6px 0}
 /* resumen */
 #resumen{display:none}
 #resumen.on{display:block}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-@media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
-.kpi{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(min-width:600px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);overflow-wrap:anywhere}
 .kpi .v{font-size:22px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
-.kpi .l{font-size:12px;color:var(--grey)}
-.kpi.g .v{color:var(--green)}.kpi.r .v{color:var(--red)}.kpi.a .v{color:#b97f00}
+.kpi .l{font-size:12px;color:var(--navy2)}
+.kpi.g{background:var(--green-l)}.kpi.r{background:var(--red-l)}.kpi.a{background:var(--amber-l)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl td{padding:6px 4px;border-top:1px solid var(--line)}
 .tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.tips{margin:8px 0 0;padding-left:18px;font-size:14px}
-.tips li{margin-bottom:4px}
-#chart{width:100%;height:auto}
-#chart text{font-size:9px;fill:#6b7785;font-family:inherit}
+.res-numeros{border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.res-numeros summary{min-height:44px;padding:11px 0}
+.res-numeros td{overflow-wrap:anywhere}
+.tips{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.tips:empty{display:none}
+.tips li{padding:10px 12px;border-left:4px solid var(--amber);border-radius:8px;background:var(--amber-l);color:var(--navy)}
+#chart{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;touch-action:pan-y}
+#chart:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+#chart text{font-size:11px;fill:#44525f;font-family:inherit}
+#chart .bateria{stroke:#00704a}
+#chart .consumo{stroke:#0066a1;stroke-dasharray:7 3}
+#chart .red{stroke:#8a3278;stroke-dasharray:2 3;stroke-linecap:round}
+.chart-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0;padding:0;list-style:none;font-size:12px}
+.chart-legend li{display:inline-flex;gap:5px;align-items:center}
+.chart-legend li::before{content:"";width:16px;border-top:2px solid #00704a}
+.chart-legend .consumo::before{border-top:2px dashed #0066a1}
+.chart-legend .red::before{border-top:2px dotted #8a3278}
+.chart-legend .sol::before{height:9px;border:0;background:rgba(242,169,0,.28)}
+.chart-legend .corte::before{height:9px;border:0;background:rgba(214,69,61,.14)}
+#chart-help,#chart-reading{margin:4px 0 8px;font-size:13px}
+#chart-reading{padding:6px 8px;background:#f3f6f9;border-radius:6px;font-variant-numeric:tabular-nums}
+
+.ahorro{padding:12px 14px;border-radius:12px;background:var(--green-l);color:#174f2f;font-size:14px}
+.ahorro[hidden]{display:none}
+.ahorro b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.ahorro.no{background:var(--amber-l);color:#5c4100}
 
 /* equipo */
+.cmp th,.cmp td{font-size:14px;padding:7px 4px}
+.cmp th:nth-child(n+2){width:29%;vertical-align:bottom}
+.cmp td.mejor{color:#1d6b3c;font-weight:700}
+#cmpTexto{margin:8px 0;padding:10px;border-radius:10px;background:#e2effb}
+#autonomia{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--green-l);color:#174f2f;font-size:14px}
+#autonomia b{font-size:17px}
+#autonomia.poca{background:var(--amber-l);color:#5c4100}
+#cmpUsar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#qrBox{text-align:center}
+#qrBox svg{width:100%;max-width:260px;height:auto;background:#fff}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2 label{display:grid;gap:3px;font-size:13px;color:var(--grey)}
 .grid2 input,.grid2 select{width:100%}
 .shape{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
-.shape label{display:grid;gap:2px;font-size:10px;color:var(--grey);text-align:center}
+.shape label{display:grid;gap:2px;font-size:12px;color:var(--grey);text-align:center}
 .shape input[type=range]{width:100%;height:80px;writing-mode:vertical-lr;direction:rtl}
-footer.aviso{position:fixed;left:0;right:0;bottom:0;background:var(--navy);color:#fff;font-size:13px;padding:8px 14px;text-align:center;z-index:30;line-height:1.3}
+footer.aviso{background:var(--navy);color:#fff;font-size:13px;padding:8px 14px;text-align:center;line-height:1.3}
 footer.aviso b{color:var(--amber)}
 
 .row select{flex:1 1 150px}
@@ -154,18 +206,20 @@ footer.aviso b{color:var(--amber)}
 input,select,textarea,option{color:var(--txt);-webkit-text-fill-color:var(--txt);background-color:#fff;opacity:1}
 input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
-.top .instalar{min-height:36px;padding:4px 10px;font-size:13px;background:var(--amber);border-color:var(--amber);color:var(--navy)}
+.top .instalar{min-height:44px;padding:4px 10px;font-size:13px;background:var(--amber);border-color:var(--amber);color:var(--navy)}
 .top .instalar[hidden]{display:none}
 
 /* fase previa */
-.setup{position:fixed;inset:0;z-index:60;background:rgba(15,42,67,.72);overflow:auto;padding:16px 12px 80px;display:flex;justify-content:center;align-items:flex-start}
+.setup{position:fixed;inset:0;z-index:60;background:rgba(15,42,67,.72);padding:12px;display:flex;justify-content:center;align-items:flex-start}
 .setup[hidden]{display:none}
-.setup-card{background:#fff;border-radius:16px;padding:18px 16px;max-width:560px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.setup-card{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;max-height:100%;max-width:560px;width:100%;background:var(--card);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.setup-contenido{min-width:0;overflow:auto;padding:16px;scroll-padding:12px}
+.setup-acciones{position:sticky;bottom:0;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}
 .setup-card h2{margin:0 0 4px;color:var(--navy);font-size:22px}
 .setup-card h3{margin:16px 0 8px;color:var(--navy);font-size:16px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.opts button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px;text-align:left;min-height:64px;color:var(--txt);font-weight:700}
-.opts button small{display:block;font-weight:400;color:var(--grey);font-size:12px;margin-top:2px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;text-align:left;min-height:64px;color:var(--txt);font-weight:700;overflow-wrap:anywhere}
+.opts button small{display:block;font-weight:400;color:var(--navy2);font-size:12px;margin-top:2px}
 .opts button.on{border-color:var(--navy);background:var(--blue-l)}
 .stepper{display:flex;align-items:center;gap:12px}
 .stepper .btn{width:52px;font-size:24px;padding:0}
@@ -173,7 +227,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 .stepper-val b{font-size:30px;color:var(--navy)}
 .stepper-val small{display:block;color:var(--grey);font-size:13px}
 .setup-res{margin-top:14px;padding:10px 12px;background:var(--amber-l);border-radius:10px;font-size:14px}
-.setup-go{width:100%;margin-top:14px;font-size:17px;min-height:52px}
+.setup-go{width:100%;font-size:17px;min-height:52px}
 .inst{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px}
 .inst b{color:var(--navy);font-size:15px}
 
@@ -201,21 +255,22 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 .dias th:first-child,.dias td:first-child{text-align:left}
 
 /* panel de control fijo */
-.panel{position:fixed;left:0;right:0;bottom:var(--foot,44px);z-index:35;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -4px 16px rgba(15,42,67,.18)}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:2px solid var(--navy);box-shadow:0 -4px 16px rgba(15,42,67,.18)}
 .panel-in{max-width:1080px;margin:0 auto}
 .panel-top{display:flex;align-items:center;gap:14px;padding:6px 12px}
 .pt-dato span{display:block;font-weight:800;font-size:19px;line-height:1.1;color:var(--navy);font-variant-numeric:tabular-nums}
-.pt-dato small{font-size:11px;color:var(--grey)}
+.pt-dato small{font-size:12px;color:var(--grey)}
 .pt-dato.alerta span{color:var(--red)}
-.pt-toggle{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;min-height:38px;color:var(--navy);font-weight:600;cursor:pointer}
+#btnPanelPlay{margin-left:auto;min-width:44px;min-height:44px;padding:0 8px;background:var(--amber);border-color:var(--amber);color:var(--navy);font-size:20px}
+.pt-toggle{margin-left:0;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;min-height:44px;color:var(--navy);font-weight:600;cursor:pointer}
 .panel-body{padding:0 12px 8px;display:grid;gap:6px;max-height:46vh;overflow:auto}
 .panel.plegado .panel-body{display:none}
 .pb-row{display:flex;align-items:center;gap:6px}
 .pb-wrap{flex-wrap:wrap}
 .pb-l{font-size:12px;color:var(--grey);min-width:52px}
-.seg-sm button{padding:6px 11px;min-height:38px;font-size:14px}
-.btn.sm{min-height:38px;padding:6px 11px;font-size:14px}
-.apl{border:1px solid var(--line);background:#f4f6f8;border-radius:999px;padding:6px 11px;font-size:13px;min-height:36px;color:var(--txt);cursor:pointer}
+.seg-sm button{padding:6px 11px;min-height:44px;font-size:14px}
+.btn.sm{min-height:44px;padding:6px 11px;font-size:14px}
+.apl{border:1px solid var(--line);background:#f4f6f8;border-radius:999px;padding:6px 11px;font-size:13px;min-height:44px;color:var(--txt);cursor:pointer}
 .apl small{color:var(--grey);margin-left:3px}
 .apl.on{background:var(--amber);border-color:#d99200;color:var(--navy);font-weight:700}
 .apl.on small{color:var(--navy)}
@@ -239,7 +294,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   #segSpeed button{flex:1;padding:5px 4px}
   .pb-btns{display:flex;gap:6px}
   .pb-btns .btn.sm{padding:5px 6px;font-size:13.5px}
-  .apl{padding:5px 9px;min-height:34px}
+  .apl{padding:5px 9px;min-height:44px}
   #outageHint{display:none}
 }
 @media(min-width:700px){
@@ -253,26 +308,26 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 #rngExtra{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:6px;margin:12px 0 0;background:#d9e0e7;outline-offset:4px}
 #rngExtra::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 #rngExtra::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
-.sl-marks{position:absolute;left:13px;right:13px;top:26px;height:14px;font-size:10.5px;color:var(--grey)}
+.sl-marks{position:absolute;left:13px;right:13px;top:26px;height:14px;font-size:12px;color:var(--grey)}
 .sl-marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .sl-marks span::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:4px;background:#9aa6b2}
 .sl-marks span.rojo{color:var(--red);font-weight:700}
 .sl-val{min-width:58px;text-align:right;font-size:16px;color:var(--navy);padding-top:6px;font-variant-numeric:tabular-nums}
 .sl-val.alerta{color:var(--red)}
-@media(max-width:699px){.pb-slider .pb-l{display:block;font-size:11px;min-width:0;width:44px;padding-top:6px;line-height:1.1}}
+@media(max-width:699px){.pb-slider .pb-l{display:block;font-size:12px;min-width:0;width:44px;padding-top:6px;line-height:1.1}}
 @media(min-width:700px){.pb-slider{flex:1 1 420px}}
-@media(max-width:699px){.sl-marks span.m-ancho{display:none}.sl-marks{font-size:10px}}
+@media(max-width:699px){.sl-marks span.m-ancho{display:none}.sl-marks{font-size:12px}}
 @media(min-width:700px){.sl-marks span.m-ancho{display:inline}}
 
 .pt-dato{white-space:nowrap}
-@media(max-width:699px){.pt-toggle .tt{display:none}.pt-toggle{padding:6px 12px;font-size:16px}.pt-dato small{font-size:10.5px}.panel-top{gap:10px}}
+@media(max-width:699px){.pt-toggle .tt{display:none}.pt-toggle{padding:6px 12px;font-size:16px}.pt-dato small{font-size:12px}.panel-top{gap:10px}}
 
 /* dos barras: consumo base del día y consumo extra ahora */
 .pb-sliders{display:grid;gap:4px}
 @media(min-width:700px){.pb-sliders{grid-template-columns:1fr 1fr;gap:20px;flex:1 1 100%}}
 .pb-sl{min-width:0}
 .sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--grey)}
-.sl-head small{font-size:11px}
+.sl-head small{font-size:12px}
 .sl-head b{color:var(--navy);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sl-head b.alerta{color:var(--red)}
 .rng{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:6px;margin:8px 0 2px;background:#d9e0e7;outline-offset:4px}
@@ -291,13 +346,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 /* equipos que gastan harto */
 .apl-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .apl-row .apl{flex:1 1 auto;text-align:center}
-.apl small{display:block;margin:0;font-size:11px}
+.apl small{display:block;margin:0;font-size:12px}
 .apl.on{animation:pulso 1.6s ease-in-out infinite}
 @keyframes pulso{50%{box-shadow:0 0 0 4px rgba(242,169,0,.35)}}
 @media (prefers-reduced-motion:reduce){.apl.on{animation:none}}
 .dur-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:6px 8px;background:var(--amber-l);border-radius:10px;font-size:13px}
 .dur-row[hidden]{display:none}
-.dur-row button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;min-height:34px;font-weight:700;cursor:pointer}
+.dur-row button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;min-height:44px;font-weight:700;cursor:pointer}
 .dur-row .x{border-color:var(--line);color:var(--grey);font-weight:400;margin-left:auto}
 .lento{font-size:12px;color:#a87400;font-weight:700}
 .apl-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -305,21 +360,53 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
 /* panel más compacto */
 #pRedBox span{color:#2f7dd1}
-.seg-sm button{padding:4px 10px;min-height:32px;font-size:13px}
-.btn.sm{min-height:32px;padding:4px 10px;font-size:13px;border-radius:8px}
+.seg-sm button{padding:4px 10px;min-height:44px;font-size:13px}
+.btn.sm{min-height:44px;padding:4px 10px;font-size:13px;border-radius:8px}
 .panel-body{gap:4px}
 .panel-top{padding:4px 12px}
 .pt-dato span{font-size:17px}
 @media(max-width:699px){
-  .panel-top{gap:9px;padding:3px 8px}
+  .panel-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) 44px 44px;gap:6px;padding:3px 8px}
+  .pt-dato{white-space:normal;min-width:0}
+  #pRedBox{grid-column:1/-1;grid-row:2}
+  .panel.plegado #pRedBox{display:none}
+  .pt-toggle{width:44px;padding:0}
+  #btnPanelPlay{grid-column:4;grid-row:1;margin-left:0}
+  #panelToggle{grid-column:5;grid-row:1}
   .pt-dato span{font-size:15px}
-  .pt-dato small{font-size:10px}
-  #segSpeed button{padding:3px 4px;min-height:30px;font-size:12.5px}
-  .pb-btns .btn.sm{padding:3px 6px;min-height:30px;font-size:12.5px}
+  .pt-dato small{font-size:12px}
+  #segSpeed button{padding:3px 4px;min-height:44px;font-size:12.5px}
+  .pb-btns .btn.sm{padding:3px 6px;min-height:44px;font-size:12.5px}
   .panel-body{padding:0 8px 5px}
-  .apl-row .apl{padding:3px 4px;min-height:32px;font-size:12.5px}
+  .apl-row .apl{padding:3px 4px;min-height:44px;font-size:12.5px}
   .rng{margin:6px 0 2px}
 }
+/* Misiones guiadas */
+#misiones .misiones-lista{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){#misiones .misiones-lista{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#misiones article{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px}
+#misiones article h3{margin:0 0 8px}
+#misiones .m-plegar{display:none}
+#misiones .m-detalle > p:first-child{margin-top:0}
+@media not all and (min-width:700px){
+  #misiones article:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+  #misiones article h3{grid-area:1 / 1;margin:0}
+  #misiones .m-estado{grid-area:2 / 1;margin:0}
+  #misiones .m-plegar{display:block;grid-area:1 / 2 / 3 / 3;padding:6px 10px}
+  #misiones .m-detalle{grid-column:1/-1;margin-top:8px}
+  #misiones .m-plegar[aria-expanded="false"] + .m-detalle{display:none}
+}
+#misiones ol{margin:8px 0;padding-left:22px;font-size:14px}
+#misiones p{margin:6px 0;font-size:14px;overflow-wrap:break-word}
+#misiones progress{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:var(--line)}
+#misiones progress::-webkit-progress-bar{background:var(--line)}
+#misiones progress::-webkit-progress-value{background:var(--green)}
+#misiones progress::-moz-progress-bar{background:var(--green)}
+#misiones .btn{font-size:14px;min-height:44px;max-width:100%;white-space:normal}
+#avisoMision{position:fixed;left:12px;right:12px;top:112px;z-index:30;max-width:480px;margin:0 auto;padding:12px;border-radius:10px;background:#1d6b3d;color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(15,42,67,.3);pointer-events:none}
+#avisoMision.mal{background:#a1271f}
+#misiones .m-lograda{color:#1d6b3d}
+#misiones .m-fallida{color:#a1271f}
 </style>
 </head>
 <body>
@@ -335,38 +422,66 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 <!-- ===== Fase previa: elegir la instalación ===== -->
 <div class="setup" id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="setupTitle">
   <div class="setup-card">
-    <h2 id="setupTitle" tabindex="-1" style="outline:none">¿Cuál es su instalación?</h2>
-    <p class="hint">Elija los equipos que tiene en su casa. Si no está seguro, revise la etiqueta del inversor y de la batería, o pregúntele a SurVolt.</p>
+    <div class="setup-contenido" id="setupContenido">
+      <h2 id="setupTitle" tabindex="-1" style="outline:none">¿Cuál es su instalación?</h2>
+      <p class="hint">Elija los equipos que tiene en su casa. Si no está seguro, revise la etiqueta del inversor y de la batería, o pregúntele a SurVolt.</p>
 
-    <h3>1 · Inversor</h3>
-    <div class="opts" id="optInv"></div>
+      <h3>1 · Inversor</h3>
+      <div class="opts" id="optInv"></div>
 
-    <h3>2 · Batería</h3>
-    <div class="opts" id="optBat"></div>
+      <h3>2 · Batería</h3>
+      <div class="opts" id="optBat"></div>
 
-    <h3>3 · Paneles OSDA 585 W</h3>
-    <div class="stepper">
-      <button class="btn" id="panMenos" aria-label="Un panel menos">−</button>
-      <div class="stepper-val"><b id="panN">6</b> paneles<small id="panKwp">3,51 kWp</small></div>
-      <button class="btn" id="panMas" aria-label="Un panel más">+</button>
+      <h3>3 · Paneles OSDA 585 W</h3>
+      <div class="stepper">
+        <button class="btn" id="panMenos" aria-label="Un panel menos">−</button>
+        <div class="stepper-val"><b id="panN">6</b> paneles<small id="panKwp">3,51 kWp</small></div>
+        <button class="btn" id="panMas" aria-label="Un panel más">+</button>
+      </div>
+      <p class="hint" id="panHint"></p>
+
+      <h3>4 · ¿Su casa tiene red eléctrica?</h3>
+      <div class="opts" id="optRed">
+        <button data-v="si">Sí, conectada a la red<small>Con empalme de la compañía</small></button>
+        <button data-v="no">No, casa sin red<small>Sin empalme de la compañía</small></button>
+      </div>
+
+      <h3>5 · ¿Tiene generador?</h3>
+      <div class="opts" id="optGen">
+        <button data-v="si">Sí, tengo generador<small>A bencina, diésel u otro</small></button>
+        <button data-v="no">No tengo<small>Puede agregarlo después</small></button>
+      </div>
+
+      <h3>6 · ¿Cuánta energía gasta su casa al mes?</h3>
+      <div class="row"><input type="number" id="setupMes" min="15" max="1200" step="1" inputmode="numeric" aria-label="Consumo mensual en kWh"> <span>kWh al mes</span></div>
+      <p class="hint" style="margin:0">Aparece en su boleta de la luz. Ya incluye horno, estufa y lo demás. Si no lo sabe, deje 120.</p>
+
+      <div class="setup-res" id="setupRes"></div>
     </div>
-    <p class="hint" id="panHint"></p>
-
-    <h3>4 · ¿Su casa tiene red eléctrica?</h3>
-    <div class="opts" id="optRed">
-      <button data-v="si">Sí, conectada a la red<small>Con empalme de la compañía</small></button>
-      <button data-v="no">No, casa sin red<small>Sin empalme de la compañía</small></button>
+    <div class="setup-acciones">
+      <button class="btn primary setup-go" id="setupGo">Continuar al simulador</button>
     </div>
-
-    <h3>5 · ¿Tiene generador?</h3>
-    <div class="opts" id="optGen">
-      <button data-v="si">Sí, tengo generador<small>A bencina, diésel u otro</small></button>
-      <button data-v="no">No tengo<small>Puede agregarlo después</small></button>
-    </div>
-
-    <div class="setup-res" id="setupRes"></div>
-    <button class="btn primary setup-go" id="setupGo">Continuar al simulador</button>
   </div>
+</div>
+
+<div id="avisoMision" aria-hidden="true" hidden></div>
+<div class="pestanas" id="pestanas" role="tablist" aria-label="Secciones del simulador">
+  <button type="button" id="tab-casa" role="tab" aria-selected="true" aria-controls="inst casa controles mensajes genCard misiones">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+    <span>Casa</span>
+  </button>
+  <button type="button" id="tab-inversor" role="tab" aria-selected="false" aria-controls="inversor seguro" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM7 10h2l2-3 2 6 2-3h2M8 17h2m4 0h2"/></svg>
+    <span>Inversor</span>
+  </button>
+  <button type="button" id="tab-recomendadas" role="tab" aria-selected="false" aria-controls="escenarios comparar" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>
+    <span>Recomendadas</span>
+  </button>
+  <button type="button" id="tab-resumen" role="tab" aria-selected="false" aria-controls="resumen" tabindex="-1">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M8 16v-4m5 4V8m5 8V5"/></svg>
+    <span>Resumen</span>
+  </button>
 </div>
 
 <main>
@@ -380,6 +495,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     <section class="card" id="casa">
       <h2>Su casa durante el día</h2>
       <div class="reloj"><span id="clock">00:00</span><span id="clockSub">Verano · Día despejado</span></div>
+
+      <div class="row">
+        <button class="btn primary" id="btnPlay">Simular un día</button>
+      </div>
 
       <svg id="casaSvg" viewBox="0 0 360 398" role="img" aria-label="Dibujo de la casa con paneles, batería, red e inversor">
         <defs>
@@ -485,9 +604,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       </svg>
 
       <div class="estado" id="estado">Pulse «Simular un día» para ver cómo se comporta su casa.</div>
+      <div id="autonomia" hidden></div>
 
       <div class="row" style="margin-top:10px">
-        <button class="btn primary" id="btnPlay">Simular un día</button>
         <span class="hint">El clima, la luz, la velocidad y el consumo de la casa están en el panel de abajo.</span>
       </div>
 
@@ -538,7 +657,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           <label>Sol de un día de invierno (kWh)<input type="number" id="eqPvI" step="0.5" min="0" inputmode="decimal"></label>
           <label>Potencia del inversor (kW)<input type="number" id="eqInv" step="0.5" min="1" inputmode="decimal"></label>
           <label>Carga máxima de la batería (kW)<input type="number" id="eqMaxChg" step="0.5" min="0.5" inputmode="decimal"></label>
+          <label>Descarga máxima de la batería (kW)<input type="number" id="eqMaxDis" step="0.5" min="0.5" inputmode="decimal"></label>
           <label>Carga desde la red o el generador (kW)<input type="number" id="eqGridChg" step="0.1" min="0.1" inputmode="decimal"></label>
+          <label>Consumo propio del inversor (W)<input type="number" id="eqIdle" step="5" min="0" inputmode="decimal"></label>
           <label>Tarifa de la red o costo del generador ($ por kWh)<input type="number" id="eqTariff" step="1" min="0" inputmode="decimal"></label>
         </div>
         <p class="hint">Al cambiar el equipo, el día vuelve a empezar.</p>
@@ -546,9 +667,12 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         <p class="hint">Mueva las barras para cambiar cuánto gasta la casa en cada hora. El total diario se mantiene.</p>
         <div class="shape" id="shapeBox"></div>
         <div class="row"><button class="btn" id="btnShapeReset">Volver al consumo típico</button></div>
-        <h3>Link con estos datos</h3>
-        <p class="hint">Sirve para guardar o compartir el simulador con los datos de este equipo (batería, paneles, tarifa y consumo).</p>
-        <div class="row"><button class="btn" id="btnLink">Copiar link</button></div>
+      </details>
+      <details id="compartir">
+        <summary>Compartir esta casa</summary>
+        <p class="hint">El link lleva el equipo, la tarifa, el consumo y los programas 04, 05, 12 y 13. No lleva nombres ni direcciones.</p>
+        <div class="row"><button class="btn" id="btnLink">Copiar link</button><a class="btn" id="btnWsp" href="https://wa.me/" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn" id="btnQr" aria-expanded="false" aria-controls="qrBox">Mostrar QR</button></div>
+        <div id="qrBox" hidden></div>
         <input type="text" id="linkOut" readonly hidden aria-label="Link con los datos del equipo" style="width:100%;min-height:42px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px">
       </details>
     </section>
@@ -611,6 +735,95 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     </section>
   </div>
 
+  <section class="card full" id="misiones">
+    <h2>Misiones guiadas</h2>
+    <p>Practique con su inversor simulado y revise cuánto ha avanzado.</p>
+    <div class="misiones-lista">
+      <article id="mision1">
+        <h3 id="misionTitulo1">1 · Ahorrar energía de la red</h3>
+        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle1" aria-describedby="misionTitulo1">Abrir</button>
+        <div class="m-detalle" id="misionDetalle1">
+          <p>Pase un día sin comprar más de 1 kWh a la red.</p>
+          <ol>
+            <li>Elija SBU y OSO. Prepare una batería con carga.</li>
+            <li>Pulse Empezar para partir desde el inicio del día.</li>
+            <li>Simule el día completo y vigile el consumo.</li>
+          </ol>
+          <button class="btn primary" data-mision="1">Empezar</button>
+          <p id="misionAvance1">0 de 24 horas</p>
+          <progress id="misionBarra1" max="1440" value="0" aria-labelledby="misionAvance1"></progress>
+        </div>
+        <p class="m-estado" id="misionEstado1" role="status">Pendiente.</p>
+      </article>
+      <article id="mision2">
+        <h3 id="misionTitulo2">2 · Cambiar el programa 12</h3>
+        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle2" aria-describedby="misionTitulo2">Abrir</button>
+        <div class="m-detalle" id="misionDetalle2">
+          <p>Entre al programa 12 y cambie su valor con los botones del inversor.</p>
+          <ol>
+            <li>En «El inversor», pulse ENTER y busque el 12 con las flechas.</li>
+            <li>Pulse ENTER, cambie el porcentaje con las flechas y confirme con ENTER.</li>
+            <li>Procure que el 12 quede bajo el 13.</li>
+          </ol>
+          <button class="btn primary" data-mision="2">Empezar</button>
+          <p id="misionAvance2">0 de 1 cambio</p>
+          <progress id="misionBarra2" max="1" value="0" aria-labelledby="misionAvance2"></progress>
+        </div>
+        <p class="m-estado" id="misionEstado2" role="status">Pendiente.</p>
+      </article>
+      <article id="mision3">
+        <h3 id="misionTitulo3">3 · Mantener la luz durante un corte</h3>
+        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle3" aria-describedby="misionTitulo3">Abrir</button>
+        <div class="m-detalle" id="misionDetalle3">
+          <p>Mantenga la casa encendida durante 3 horas simuladas sin red.</p>
+          <ol>
+            <li>Empiece temprano, con batería suficiente.</li>
+            <li>Pulse «Cortar la luz» y simule sin volver la luz.</li>
+            <li>Vigile la casa durante 3 horas.</li>
+          </ol>
+          <button class="btn primary" data-mision="3">Empezar</button>
+          <p id="misionAvance3">0 de 180 min</p>
+          <progress id="misionBarra3" max="180" value="0" aria-labelledby="misionAvance3"></progress>
+        </div>
+        <p class="m-estado" id="misionEstado3" role="status">Pendiente.</p>
+      </article>
+      <article id="mision4">
+        <h3 id="misionTitulo4">4 · Usar un equipo con energía propia</h3>
+        <button type="button" class="btn m-plegar" aria-expanded="false" aria-controls="misionDetalle4" aria-describedby="misionTitulo4">Abrir</button>
+        <div class="m-detalle" id="misionDetalle4">
+          <p>Use un equipo que gasta harto durante 15 minutos simulados, solo con sol o batería.</p>
+          <ol>
+            <li>Elija SBU y OSO, con sol o batería suficiente.</li>
+            <li>Encienda el horno por 30 min desde los equipos.</li>
+            <li>Vigile el suministro durante 15 min seguidos.</li>
+          </ol>
+          <button class="btn primary" data-mision="4">Empezar</button>
+          <p id="misionAvance4">0 de 15 min</p>
+          <progress id="misionBarra4" max="15" value="0" aria-labelledby="misionAvance4"></progress>
+        </div>
+        <p class="m-estado" id="misionEstado4" role="status">Pendiente.</p>
+      </article>
+    </div>
+    <div class="row"><button class="btn" id="misionesReiniciar">Reiniciar misiones</button></div>
+  </section>
+
+  <section class="card full" id="comparar">
+    <h2>Comparar dos configuraciones</h2>
+    <p class="hint" style="margin:0 0 8px">Prueba las dos con la misma casa, el mismo sol y la misma batería al empezar. No cambia nada en el inversor.</p>
+    <div class="grid2">
+      <label>Configuración A<select id="cmpA"></select></label>
+      <label>Configuración B<select id="cmpB"></select></label>
+    </div>
+    <div class="row" id="cmpCorteRow"><label style="display:flex;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="cmpCorte" style="width:22px;height:22px;flex:none">Con un corte de luz de 19:00 a 23:00 el último día</label></div>
+    <div class="row"><button class="btn primary" id="btnComparar">Comparar</button></div>
+    <div id="cmpOut" aria-live="polite" hidden>
+      <p id="cmpTexto"></p>
+      <table class="dias cmp" id="cmpTabla"></table>
+      <p class="hint" id="cmpNota"></p>
+      <div id="cmpUsar"><button class="btn" data-c="0">Usar A</button><button class="btn" data-c="1">Usar B</button></div>
+    </div>
+  </section>
+
   <section class="card full" id="seguro">
     <h2>Encender y apagar su sistema de forma segura</h2>
     <div class="seg-grid" id="seguroBox"></div>
@@ -619,13 +832,26 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   <!-- ===== Resumen ===== -->
   <section class="card full" id="resumen">
     <h2>Resumen del día</h2>
+    <p class="hint resumen-vacio">El resumen aparecerá cuando termine la simulación.</p>
+    <div class="ahorro" id="ahorroBox" hidden></div>
     <div class="kpis" id="kpis"></div>
-    <svg id="chart" viewBox="0 0 320 140" role="img" aria-label="Gráfico de la batería durante el día"></svg>
-    <p class="hint" style="margin:2px 0 8px">Línea verde: carga de la batería. Zona amarilla: sol. Franja roja: corte de luz.</p>
-    <table class="tbl" id="resTable"></table>
-    <ul class="tips" id="tips"></ul>
+    <svg id="chart" viewBox="0 0 300 148" tabindex="0" role="group" aria-label="Gráfico del día" aria-describedby="chart-help"></svg>
+    <ul class="chart-legend" aria-label="Leyenda del gráfico">
+      <li>Batería</li>
+      <li class="consumo">Consumo de la casa</li>
+      <li class="red">Red o generador</li>
+      <li class="sol">Sol</li>
+      <li class="corte">Corte de luz</li>
+    </ul>
+    <p id="chart-help" class="hint">Toque el gráfico, pase el mouse por encima o use las flechas izquierda y derecha para consultar una hora.</p>
+    <p id="chart-reading" role="status"></p>
+    <ul class="tips" id="tips" role="list"></ul>
+    <details class="res-numeros">
+      <summary>Ver todos los números</summary>
+      <table class="tbl" id="resTable"></table>
+    </details>
     <div id="diasTabla"></div>
-    <div class="row"><button class="btn primary" id="btnNextDay">Seguir un día más</button><button class="btn" id="btnAgain">Simular otra vez</button></div>
+    <div class="row"><button class="btn primary" id="btnNextDay">Seguir un día más</button><button class="btn" id="btnAgain">Simular otra vez</button><a class="btn" id="btnWspRes" href="https://wa.me/" target="_blank" rel="noopener">Enviar resumen por WhatsApp</a></div>
   </section>
 </main>
 
@@ -638,6 +864,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       <div class="pt-dato"><span id="pBatt">100 %</span><small>Batería</small></div>
       <div class="pt-dato" id="pLoadBox"><span id="pLoad">0,2 kW</span><small id="pLoadSub">Consumo casa</small></div>
       <div class="pt-dato" id="pRedBox"><span id="pRed">$0</span><small id="pRedSub">0 kWh de la red</small></div>
+      <button class="btn" id="btnPanelPlay" aria-label="Simular un día">▶</button>
       <button class="pt-toggle" id="panelToggle" aria-expanded="true" aria-controls="panelBody" aria-label="Ocultar o mostrar el panel"><span class="tt">Ocultar</span> ▾</button>
     </div>
     <div class="panel-body" id="panelBody">
@@ -685,7 +912,10 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   var DEFAULT_CFG = {
     battKwh: 8.75,        // capacidad de la batería (FLA48171-EU)
     eff: 0.95,            // rendimiento al cargar la batería
+    effDis: 0.93,         // rendimiento al sacar energía de la batería: eficiencia máxima del manual IVEM6048-II
+    idleKw: 0.05,         // SUPUESTO: consumo propio del inversor encendido (50 W). El fabricante no lo publica; conviene medirlo
     maxChargeKw: 3.0,     // carga máxima de la batería (~60 A)
+    maxDisKw: 6.0,        // descarga máxima continua de la batería (FLA48171-EU: 120 A, 6.000 W)
     gridChargeKw: 1.0,    // carga máxima desde la red (programa 07, ~20 A)
     invKw: 6.0,           // potencia del inversor
     pvKwp: 3.48,          // potencia de los paneles
@@ -800,7 +1030,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       acc: {
         gridKwh: 0, gridHouseKwh: 0, gridChargeKwh: 0,
         pvTotal: 0, pvUsed: 0, pvToHouse: 0, pvToBatt: 0, pvLost: 0,
-        battToHouse: 0, loadKwh: 0, unservedKwh: 0, genHouse: 0, genCharge: 0,
+        battToHouse: 0, loadKwh: 0, selfKwh: 0, unservedKwh: 0, genHouse: 0, genCharge: 0,
         hBat: 0, hGrid: 0, hOutage: 0, hBlackout: 0,
         minSoc: set.soc0, soc0: set.soc0
       }
@@ -840,9 +1070,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       // consumo de la casa + equipos extra encendidos a la vez (prueba de sobrecarga)
       var rawLoad = loadKw(set.shape, set.total, h) + (set.extraKw || 0) + (set.spikeKw || 0);
       api.lastExtra = (set.extraKw || 0) + (set.spikeKw || 0);
-      var load = rawLoad;
-      var over = rawLoad > cfg.invKw;
+      // el inversor encendido también gasta: se suma a lo que hay que alimentar, pero no al consumo de la casa
+      var idle = st.off ? 0 : (cfg.idleKw || 0);
+      var load = rawLoad + idle;
       var gridUp = !!set.gridUp;
+      // sin red, lo que no cubre el sol sale de la batería, y ella también tiene un máximo
+      var overBat = !gridUp && !st.off && rawLoad <= cfg.invKw && (load - pv) / cfg.effDis > cfg.maxDisKw + 1e-9;
+      var over = rawLoad > cfg.invKw || overBat;
 
       /* --- cambios de red (corte / vuelta) --- */
       if (gridUp !== st.prevGridUp) {
@@ -906,7 +1140,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var pvH = 0, pvB = 0, bH = 0, gH = 0, gB = 0, lost = 0, served = true;
       var chargeCap = Math.max(0, Math.min(cfg.maxChargeKw, (cap - st.soc) / (cfg.eff * dt)));
       function charge(kw) { var k = Math.max(0, Math.min(kw, chargeCap)); chargeCap -= k; return k; }
-      var availBattKw = Math.max(0, (st.soc - cutoffKwh) / dt); // potencia máxima que se puede sacar hasta el 25 %
+      var availBattKw = Math.max(0, (st.soc - cutoffKwh) * cfg.effDis / dt); // potencia máxima que se puede sacar hasta el 25 %
 
       if (!over && st.flags.overload) {
         st.flags.overload = false;
@@ -914,16 +1148,16 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       }
       if (over) {
         /* ---- SOBRECARGA ----
-           SUPUESTO (por verificar): con red o generador presente, el inversor pasa la casa a esa entrada (bypass);
+           Con red o generador presente, el inversor pasa la casa a esa entrada si el programa 14 está activado (manual, pág. 26);
            sin entrada AC, corta la salida mientras dure el exceso. */
         if (!st.flags.overload) {
           st.flags.overload = true;
           var kw = String(Math.round(rawLoad * 10) / 10).replace('.', ',');
-          ev('alert', 'La casa pidió ' + kw + ' kW, más de los ' + cfg.invKw + ' kW que da el inversor. ' +
-            (gridUp ? 'Mientras dure, ' + (src() === 'gen' ? 'el generador' : 'la red') + ' alimenta la casa directo.'
+          ev('alert', 'La casa pidió ' + kw + ' kW, más de ' + (overBat ? 'lo que puede entregar la batería. ' : 'los ' + String(cfg.invKw).replace('.', ',') + ' kW que da el inversor. ') +
+            (gridUp ? 'Mientras dure, ' + (src() === 'gen' ? 'el generador' : 'la red') + ' alimenta la casa directo, si el programa 14 está activado (de fábrica viene apagado).'
                     : 'El inversor cortó la luz para protegerse. Apague los equipos grandes.'));
         }
-        if (gridUp) gH = rawLoad; else served = false;
+        if (gridUp) gH = load; else served = false;
         pvB = charge(pv);
         lost = pv - pvB;
       } else if (!gridUp) {
@@ -978,7 +1212,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
           pvH = Math.min(pv, load);
           var deficit = load - pvH;
           if (st.mode === 'bat') {
-            bH = Math.min(deficit, availBattKw);
+            bH = Math.min(deficit, availBattKw, cfg.maxDisKw * cfg.effDis);
             gH = deficit - bH;      // si la batería no alcanza, completa la red
           } else {
             // SUPUESTO (por verificar): en modo red el FV sigue alimentando la casa
@@ -991,7 +1225,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       }
 
       /* --- actualizar batería --- */
-      st.soc += (pvB + gB) * cfg.eff * dt - bH * dt;
+      st.soc += (pvB + gB) * cfg.eff * dt - bH / cfg.effDis * dt;
       if (st.soc > cap) st.soc = cap;
       if (st.soc < 0) st.soc = 0;
       var pct = socPct();
@@ -1008,7 +1242,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       a.pvUsed += (pvH + pvB) * dt;
       a.pvLost += lost * dt;
       a.battToHouse += bH * dt;
-      if (served) a.loadKwh += load * dt; else a.unservedKwh += load * dt;
+      if (served) { a.loadKwh += rawLoad * dt; a.selfKwh += idle * dt; } else a.unservedKwh += rawLoad * dt;
       if (bH > 0.01) a.hBat += dt;
       if (gH > 0.01) a.hGrid += dt;
       if (!gridUp) a.hOutage += dt;
@@ -1034,16 +1268,16 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
       /* --- historial para el gráfico (cada 5 minutos) --- */
       if (st.t % 5 === 0) {
-        st.hist.push({ t: st.t, soc: pct, pv: pv, load: load, grid: gH + gB, off: !served });
+        st.hist.push({ t: st.t, soc: pct, pv: pv, load: rawLoad, grid: gH + gB, off: !served });
       }
 
-      st.flow = { pv: pv, pvH: pvH, pvB: pvB, bH: bH, gH: gH, gB: gB, lost: lost, load: load, served: served, gridUp: gridUp, off: st.off };
+      st.flow = { pv: pv, pvH: pvH, pvB: pvB, bH: bH, gH: gH, gB: gB, lost: lost, load: rawLoad, served: served, gridUp: gridUp, off: st.off };
       st.t += 1;
       if (st.t >= 1440) {
         st.done = true;
         var o2 = st.outages[st.outages.length - 1];
         if (o2 && o2[1] === null) o2[1] = 1440;
-        st.hist.push({ t: 1440, soc: pct, pv: 0, load: load, grid: gH + gB, off: !served });
+        st.hist.push({ t: 1440, soc: pct, pv: 0, load: rawLoad, grid: gH + gB, off: !served });
         ev('info', 'Terminó el día.');
       }
       return st.flow;
@@ -1057,6 +1291,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
         gridChargeKwh: a.gridChargeKwh - a.genCharge,
         genKwh: a.genHouse + a.genCharge, genHouseKwh: a.genHouse, genChargeKwh: a.genCharge,
         cost: (a.gridKwh - a.genHouse - a.genCharge) * tariff,
+        // energía útil que la batería entregó de más (+) o guardó (-) respecto de como empezó
+        battUsedKwh: (a.soc0 - socPct()) / 100 * cap * cfg.effDis,
+        selfKwh: a.selfKwh,
         pvTotal: a.pvTotal,
         pvUsed: a.pvUsed,
         pvLost: a.pvLost,
@@ -1159,11 +1396,12 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       { id: '6', nombre: 'Felicity IVEM6048', det: '6 kW · 48 V', kw: 6, chg: 3.0, maxPan: 8 },
       { id: '8', nombre: 'Felicity 8 kW', det: '8 kW · 48 V', kw: 8, chg: 4.0, maxPan: 12 }
     ],
+    // dis: descarga máxima continua en kW, según las fichas de Felicity (100, 120, 150 y 200 A)
     bat: [
-      { kwh: 5.12, nombre: 'Felicity 5,12 kWh', det: 'FLA48100-EU', chg: 2.5 },
-      { kwh: 8.75, nombre: 'Felicity 8,75 kWh', det: 'FLA48171-EU', chg: 3.0 },
-      { kwh: 14.3, nombre: 'Felicity 14,3 kWh', det: 'Litio 48 V', chg: null },
-      { kwh: 23.5, nombre: 'Felicity 23,5 kWh', det: 'Litio 48 V', chg: null }
+      { kwh: 5.12, nombre: 'Felicity 5,12 kWh', det: 'FLA48100-EU', chg: 2.5, dis: 5.1 },
+      { kwh: 8.75, nombre: 'Felicity 8,75 kWh', det: 'FLA48171-EU', chg: 3.0, dis: 6.0 },
+      { kwh: 14.3, nombre: 'Felicity 14,3 kWh', det: 'Litio 48 V', chg: null, dis: 7.5 },
+      { kwh: 23.5, nombre: 'Felicity 23,5 kWh', det: 'Litio 48 V', chg: null, dis: 10 }
     ],
     panelW: 585, minPan: 4,
     solPorKwp: { summer: 17 / 3.48, winter: 5 / 3.48 }   // kWh por kWp en un día despejado (Biobío)
@@ -1210,6 +1448,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     renderLegend();
     render();
     lcdRender();
+    datosCambiaron();
   }
 
   /* ---------- Valores de los programas ---------- */
@@ -1290,7 +1529,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (lcd.screen === 'home') { lcd.screen = 'menu'; }
     else if (lcd.screen === 'menu') { lcd.screen = 'edit'; lcd.pending = getVal(PROGS[lcd.idx]); }
     else if (lcd.screen === 'edit') {
+      var anterior12 = set.p12;
       setVal(PROGS[lcd.idx], lcd.pending);
+      if (PROGS[lcd.idx] === '12') revisarMisiones(anterior12);
       lcd.screen = 'menu'; lcd.pending = null;
       afterProgramChange();
     }
@@ -1326,6 +1567,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     renderLegend();
     renderGen();
     render();
+    guardarProgramas();
+    datosCambiaron();
   }
 
   function renderRuleWarning() {
@@ -1380,6 +1623,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       html += '</div></div>';
     });
     $('escBox').innerHTML = html;
+    opcionesComparar();
   }
   function isActive(s) {
     if (s.p04 !== set.p04 || s.p05 !== set.p05 || s.temporada !== set.season) return false;
@@ -1400,6 +1644,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     resetSim();
     renderEscenarios();
     lcdRender();
+    guardarProgramas();
   }
 
   /* ---------- Dibujo ---------- */
@@ -1493,7 +1738,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var st = sim.st, fl = st.flow, tMin = st.t;
     // reloj
     $('clock').textContent = E.hhmm(tMin);
-    $('clockSub').textContent = (daysTarget > 1 ? 'Día ' + dayN + ' de ' + daysTarget + ' · ' : '') + (set.season === 'summer' ? 'Verano' : 'Invierno') + ' · ' + (set.cloudy ? 'Día nublado' : 'Día despejado') + (set.offgrid ? ' · Casa sin red' : '');
+    $('clockSub').textContent = (daysTarget > 1 ? 'Día ' + dayN + ' de ' + daysTarget + ' · ' : '') + (set.season === 'summer' ? 'Verano' : 'Invierno') + ' · ' + (set.cloudy ? 'Día nublado' : 'Día despejado') + (set.offgrid ? ' · Casa sin red' : '') + (running && nocheRapida() ? ' · Noche rápida' : '');
     renderSky(tMin);
     var pct = sim.socPct();
     renderBattery(pct);
@@ -1549,6 +1794,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       else if (!gridLive) { txt = 'Sin luz de la red. ' + (genOn ? 'Generador encendido. ' : '') + txt; est.classList.toggle('alerta', !genOn); } else est.classList.remove('alerta');
     }
     est.textContent = txt;
+    renderAutonomia(dark);
 
     // mensajes nuevos
     var evs = st.events, box = $('msgs');
@@ -1562,6 +1808,37 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       }
     }
     if (lcd.screen === 'home') lcdRender();
+    revisarMisiones();
+  }
+
+  /* ---------- Cuánto dura la casa sin red ni generador ---------- */
+  // Minutos con luz desde ahora, con la batería y el sol que queda. Solo cuenta el consumo base. Tope: 2 días.
+  function minutosSinRed(t0, pct) {
+    var cap = cfg.battKwh, soc = cap * pct / 100, corte = cap * cfg.cutoff / 100, dt = 1 / 60;
+    for (var m = 0; m < 2880; m++) {
+      var h = ((t0 + m) % 1440) / 60, neto = E.pvKw(cfg, set.season, set.cloudy, h) - E.loadKw(set.shape, set.total, h) - cfg.idleKw;
+      if (neto >= 0) soc = Math.min(cap, soc + Math.min(neto, cfg.maxChargeKw) * cfg.eff * dt);
+      else {
+        soc += neto / cfg.effDis * dt;
+        if (soc < corte) return m;
+      }
+    }
+    return 2880;
+  }
+  var autoClave = '';
+  function renderAutonomia(sinLuz) {
+    var a = $('autonomia'), t = sim.st.t, pct = sim.socPct();
+    a.hidden = sinLuz;
+    if (sinLuz) { autoClave = ''; return; }
+    var clave = [Math.floor(t / 10), Math.round(pct * 2), set.total, set.season, set.cloudy, set.shape.join(), gridLive, genOn, set.offgrid, cfg.battKwh, cfg.pvKwp, cfg.pvDay.summer, cfg.pvDay.winter, cfg.idleKw, cfg.maxChargeKw].join('|');
+    if (clave === autoClave) return;
+    autoClave = clave;
+    var m = minutosSinRed(t, pct), fin = (t + m) % 1440, dia = Math.floor((t % 1440 + m) / 1440);
+    var enCorte = !set.offgrid && !gridLive;
+    var ini = set.offgrid ? (inst.gen ? 'Sin usar el generador' : 'Con la batería y el sol') : (enCorte ? (genOn ? 'Si apaga el generador' : 'Durante este corte') : 'Si se corta la luz ahora');
+    a.className = m < 240 ? 'poca' : '';
+    a.innerHTML = ini + ', la casa tiene luz por ' + (m >= 2880 ? '<b>más de 2 días</b>.' : '<b>unas ' + hours(Math.max(0, Math.round(m / 10) * 10) / 60) + '</b>, hasta cerca de las ' + E.hhmm(Math.round(fin / 10) * 10 % 1440) + (dia ? (dia > 1 ? ' de pasado mañana' : ' de mañana') : '') + '.') +
+      '<br><small>Cuenta el consumo base y el sol que queda, sin equipos extra.</small>';
   }
 
   /* ---------- Programar con generador (casas sin red) ---------- */
@@ -1741,8 +2018,13 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     });
   }
   // Con un equipo prendido, la simulación va más lenta para que alcance a verse (al menos ~4 s por equipo).
+  // De noche, si no pasa nada especial, la velocidad normal avanza más rápido.
+  function nocheRapida() {
+    return speed === 24 && gridLive && !set.spikeKw && !esDeDia() && !EQUIPOS.some(function (q) { return q.hasta >= 0; });
+  }
   function efSpeed() {
     var lim = speed;
+    if (nocheRapida()) lim = speed * 3;
     if (set.spikeKw) lim = Math.min(lim, 15 / 4);   // «Todo a la vez» dura 15 min: se ve durante unos 4 s
     EQUIPOS.forEach(function (q) { if (q.hasta >= 0) lim = Math.min(lim, Math.max(1, (q.hasta - sim.st.t) / 4)); });
     return lim;
@@ -1756,12 +2038,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     syncButtons(); renderPanel();
   }
 
-  // El panel es fijo: el contenido de la página deja espacio para él y para el aviso.
+  // El contenido deja espacio para el panel fijo.
   function ajustarEspacio() {
-    var f = document.querySelector('footer.aviso'), p = $('panel');
-    var fh = f ? f.offsetHeight : 0;
-    p.style.setProperty('--foot', fh + 'px');
-    document.body.style.paddingBottom = (fh + p.offsetHeight + 12) + 'px';
+    document.body.style.paddingBottom = ($('panel').offsetHeight + 12) + 'px';
   }
 
   function wirePanel() {
@@ -1781,16 +2060,24 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       render();
     });
     $('btnFill').addEventListener('click', function () { sim.fill(); render(); });
-    $('panelToggle').addEventListener('click', function () {
-      var p = $('panel'), pleg = p.classList.toggle('plegado');
-      this.innerHTML = pleg ? '<span class="tt">Mostrar</span> ▴' : '<span class="tt">Ocultar</span> ▾';
-      this.setAttribute('aria-expanded', pleg ? 'false' : 'true');
-      try { localStorage.setItem('survolt-sim-panel', pleg ? '1' : '0'); } catch (er) {}
+    var plegado = window.innerWidth < 700, preferencia;
+    var panelToggle = $('panelToggle');
+    function mostrarPanel(pleg) {
+      $('panel').classList.toggle('plegado', pleg);
+      panelToggle.innerHTML = pleg ? '<span class="tt">Mostrar</span> ▴' : '<span class="tt">Ocultar</span> ▾';
+      panelToggle.setAttribute('aria-expanded', pleg ? 'false' : 'true');
       ajustarEspacio();
+    }
+    panelToggle.addEventListener('click', function () {
+      var pleg = !$('panel').classList.contains('plegado');
+      mostrarPanel(pleg);
+      try { localStorage.setItem('survolt-sim-panel', pleg ? '1' : '0'); } catch (er) {}
     });
     try {
-      if (localStorage.getItem('survolt-sim-panel') === '1') $('panelToggle').click();
+      preferencia = localStorage.getItem('survolt-sim-panel');
+      if (preferencia === '1' || preferencia === '0') plegado = preferencia === '1';
     } catch (er) {}
+    mostrarPanel(plegado);
     buildAparatos();
     window.addEventListener('resize', ajustarEspacio);
     if (window.ResizeObserver) new ResizeObserver(ajustarEspacio).observe($('panel'));
@@ -1821,6 +2108,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (sim.done) b.textContent = 'Simular otra vez';
     else if (running) b.textContent = 'Pausar';
     else b.textContent = sim.t > 0 ? 'Continuar' : (daysTarget > 1 ? 'Simular ' + (daysTarget === 7 ? 'una semana' : daysTarget + ' días') : 'Simular un día');
+    $('btnPanelPlay').textContent = running ? 'Ⅱ' : '▶';
+    $('btnPanelPlay').setAttribute('aria-label', b.textContent);
     var o = $('btnOutage'), g = $('btnGenMain'), auto = inst.genMode === 'auto';
     o.hidden = set.offgrid;
     o.textContent = gridLive ? 'Cortar la luz' : 'Volver la luz';
@@ -1839,6 +2128,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
 
   function togglePlay() {
+    if (!running && irAPestana('casa')) window.scrollTo(0, 0);
     if (sim.done) { resetSim(); }
     running = !running;
     if (running) { lastTs = 0; requestAnimationFrame(loop); }
@@ -1881,6 +2171,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     for (var i = 0; i < n && !sim.done; i++) {
       if (set.spikeKw && sim.t >= picoHasta) set.spikeKw = 0;
       avanzarEquipos(); autoGen(); sim.step();
+      revisarMisiones();
     }
     render();
     if (sim.done) {
@@ -1894,9 +2185,155 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     requestAnimationFrame(loop);
   }
 
+  /* ---------- Misiones guiadas ---------- */
+  var misionesClave = 'survolt-sim-misiones';
+  var misionesLogradas = [false, false, false, false];
+  var misionesActivas = [null, null, null, null];
+  var misionesMetas = [1440, 1, 180, 15];
+  var avisoReloj = 0;
+
+  function mensajeMision(i, mensaje, clase) {
+    var estado = $('misionEstado' + (i + 1));
+    estado.textContent = mensaje;
+    estado.className = 'm-estado' + (clase ? ' ' + clase : '');
+    if (clase === 'm-lograda') {
+      var visto = document.createElement('span');
+      visto.setAttribute('aria-hidden', 'true');
+      visto.textContent = '✓ ';
+      estado.insertBefore(visto, estado.firstChild);
+    }
+  }
+
+  function mostrarDetalleMision(boton, abierta) {
+    boton.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+    boton.textContent = abierta ? 'Cerrar' : 'Abrir';
+  }
+
+  function avanceMision(i, minutos, texto) {
+    var barra = $('misionBarra' + (i + 1));
+    var avance = $('misionAvance' + (i + 1));
+    if (barra.value !== minutos) barra.value = minutos;
+    if (avance.textContent !== texto) avance.textContent = texto;
+  }
+
+  function guardarMisiones() {
+    try { localStorage.setItem(misionesClave, JSON.stringify(misionesLogradas)); } catch (e) {}
+  }
+
+  function terminarMision(i, lograda, mensaje) {
+    misionesActivas[i] = null;
+    if (lograda) {
+      misionesLogradas[i] = true;
+      guardarMisiones();
+      avanceMision(i, misionesMetas[i], 'Objetivo completo');
+    }
+    mensajeMision(i, (lograda ? '¡Misión lograda! ' : 'Misión fallida. ') + mensaje, lograda ? 'm-lograda' : 'm-fallida');
+    $('mision' + (i + 1)).querySelector('[data-mision]').disabled = lograda;
+    var av = $('avisoMision');   // se ve aunque la misión esté en otra pestaña
+    av.textContent = 'Misión ' + (i + 1) + (lograda ? ' lograda. ' : ' fallida. ') + mensaje;
+    av.className = lograda ? '' : 'mal'; av.hidden = false;
+    clearTimeout(avisoReloj); avisoReloj = setTimeout(function () { av.hidden = true; }, 6000);
+  }
+
+  function prepararMision(i) {
+    misionesActivas[i] = null;
+    $('mision' + (i + 1)).querySelector('[data-mision]').disabled = misionesLogradas[i];
+    avanceMision(i, misionesLogradas[i] ? misionesMetas[i] : 0, misionesLogradas[i] ? 'Objetivo completo' : ['0 de 24 horas', '0 de 1 cambio', '0 de 180 min', '0 de 15 min'][i]);
+    mensajeMision(i, misionesLogradas[i] ? '¡Misión lograda!' : 'Pendiente.', misionesLogradas[i] ? 'm-lograda' : '');
+  }
+
+  function iniciarMisiones() {
+    try {
+      var guardadas = JSON.parse(localStorage.getItem(misionesClave) || 'null');
+      if (Array.isArray(guardadas)) {
+        misionesLogradas = misionesLogradas.map(function (v, i) { return guardadas[i] === true; });
+      }
+    } catch (e) {}
+    misionesLogradas.forEach(function (v, i) { prepararMision(i); });
+    $('misiones').addEventListener('click', function (e) {
+      var plegar = e.target.closest('.m-plegar');
+      if (plegar) {
+        mostrarDetalleMision(plegar, plegar.getAttribute('aria-expanded') === 'false');
+        return;
+      }
+      var id = e.target.getAttribute('data-mision');
+      if (!id) return;
+      var i = Number(id) - 1;
+      if (misionesLogradas[i]) return;
+      if ((i === 0 && sim.st.t > 0) || (i !== 1 && sim.st.done)) {
+        misionesActivas[i] = null;
+        resetSim();
+      }
+      prepararMision(i);
+      mostrarDetalleMision($('mision' + id).querySelector('.m-plegar'), true);
+      misionesActivas[i] = { sim: sim, dia: dayN, t: sim.st.t, minutos: 0, equipo: null, usado: 0 };
+      mensajeMision(i, 'En curso. ' + ['Simule el día completo.', 'Cambie el valor con ENTER y las flechas.', 'Corte la luz y simule.', 'Encienda un equipo y simule.'][i]);
+    });
+    $('misionesReiniciar').addEventListener('click', function () {
+      misionesLogradas = [false, false, false, false];
+      misionesLogradas.forEach(function (v, i) { prepararMision(i); });
+      guardarMisiones();
+    });
+  }
+
+  function revisarMisiones(anterior12) {
+    if (!sim) return;
+    var st = sim.st, fl = st.flow;
+    var ocultas = [set.offgrid, set.offgrid && !inst.gen, set.offgrid, false];
+    misionesActivas.forEach(function (m, i) {
+      $('mision' + (i + 1)).hidden = !!ocultas[i];
+      if (!m) return;
+      if (m.sim !== sim && m.sim.st.done && dayN === m.dia + 1) {
+        m.sim = sim; m.dia = dayN; m.t = 0;
+      }
+      if (ocultas[i] || (i !== 1 && m.sim !== sim)) {
+        terminarMision(i, false, 'Cambió la instalación o reinició el día. Intente de nuevo.');
+        return;
+      }
+      if (i === 1) {
+        if (typeof anterior12 === 'number') {
+          terminarMision(i, set.p12 !== anterior12, set.p12 !== anterior12 ? 'El programa 12 quedó en ' + set.p12 + ' %.' : 'El porcentaje sigue igual. Intente de nuevo.');
+        }
+        return;
+      }
+      if (st.t === m.t) return;
+      m.t = st.t;
+      if (i === 0) {
+        var compra = Math.max(0, st.acc.gridKwh - st.acc.genHouse - st.acc.genCharge);
+        avanceMision(i, st.t, hours(st.t / 60) + ' de 24 h · ' + kwh(compra) + ' de 1 kWh');
+        if (compra > 1 + 0.000000001) terminarMision(i, false, 'Compró más de 1 kWh a la red.');
+        else if (st.done) terminarMision(i, true, 'Compró ' + kwh(compra) + ' kWh en todo el día.');
+      } else if (i === 2) {
+        if (!gridLive && fl.served && !st.off) m.minutos++;
+        else if (!gridLive || m.minutos > 0) {
+          terminarMision(i, false, gridLive ? 'Volvió la luz antes de las 3 horas.' : 'La casa quedó sin luz.');
+          return;
+        }
+        avanceMision(i, m.minutos, m.minutos + ' de 180 min');
+        if (m.minutos >= 180) terminarMision(i, true, 'Su casa tuvo luz durante 3 horas de corte.');
+      } else {
+        if (!m.equipo) {
+          m.equipo = EQUIPOS.filter(function (q) { return q.hasta >= st.t; })[0] || null;
+        }
+        if (m.equipo) {
+          var q = m.equipo;
+          if (q.hasta < st.t || q.usado <= m.usado || !fl.served || st.off || fl.gH + fl.gB > 0.000001 || fl.pvH + fl.bH <= 0) {
+            terminarMision(i, false, 'El equipo se apagó, faltó energía o entró energía de la red o del generador.');
+            return;
+          }
+          m.usado = q.usado;
+          m.minutos++;
+          avanceMision(i, m.minutos, m.minutos + ' de 15 min');
+          if (m.minutos >= 15) terminarMision(i, true, 'El equipo funcionó 15 minutos con sol o batería.');
+        }
+      }
+      if (st.done && dayN >= daysTarget && misionesActivas[i]) terminarMision(i, false, 'Terminó el día antes de completar el objetivo.');
+    });
+  }
+
   /* ---------- Resumen ---------- */
   function sumaDias(list) {
-    var t = {}, keys = ['gridKwh','gridHouseKwh','gridChargeKwh','genKwh','genHouseKwh','genChargeKwh','cost','pvTotal','pvUsed','pvLost','hBat','hGrid','hOutage','hBlackout','loadKwh','unservedKwh','battToHouse'];
+    var t = {}, keys = ['gridKwh','gridHouseKwh','gridChargeKwh','genKwh','genHouseKwh','genChargeKwh','cost','pvTotal','pvUsed','pvLost','hBat','hGrid','hOutage','hBlackout','loadKwh','unservedKwh','battToHouse','battUsedKwh','selfKwh'];
     keys.forEach(function (k) { t[k] = list.reduce(function (a, d) { return a + (d[k] || 0); }, 0); });
     t.minSoc = Math.min.apply(null, list.map(function (d) { return d.minSoc; }));
     t.finalSoc = list[list.length - 1].finalSoc; t.soc0 = list[0].soc0;
@@ -1915,6 +2352,14 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       td += '</table><p class="hint" style="margin:0">El gráfico muestra el último día.</p>';
     }
     $('diasTabla').innerHTML = td;
+    // ahorro: lo que costaría comprar todo a la red, menos lo comprado y la batería gastada (o guardada)
+    var ab = $('ahorroBox');
+    ab.hidden = set.offgrid || !(tariff > 0);
+    var costoReal = s.cost + s.battUsedKwh * tariff, sinSol = s.loadKwh * tariff, mes = Math.round((sinSol - costoReal) / nd * 30 / 100) * 100;
+    ab.className = 'ahorro' + (mes > 0 ? '' : ' no');
+    ab.innerHTML = (mes > 0 ? 'Ahorro estimado al mes<b>' + money(mes) + '</b>' : 'Con estos días no hay ahorro') +
+      '<div>Si todo el mes fuera igual ' + (nd > 1 ? 'a estos días' : 'a este día') + '. Sin paneles pagaría ' + money(sinSol / nd * 30) + ' al mes por la misma energía. Ya descuenta la batería que se gastó y no se repuso.</div>';
+
     var k = [
       set.offgrid ? { c: s.genKwh < 0.05 ? 'g' : '', v: nf(s.genKwh, 1) + ' kWh', l: 'Energía del generador' }
                   : { c: s.gridKwh < 0.05 ? 'g' : '', v: nf(s.gridKwh, 1) + ' kWh', l: 'Comprados a la red' },
@@ -1934,7 +2379,9 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       ['Horas alimentando la casa con la batería', hours(s.hBat)],
       ['Horas alimentando la casa con ' + (set.offgrid ? 'el generador' : (inst.gen ? 'la red o el generador' : 'la red')), hours(s.hGrid)],
     ];
+    rows.push(['Consumo de la casa', nf(s.loadKwh, 1) + ' kWh'], ['Consumo propio del inversor', nf(s.selfKwh, 1) + ' kWh']);
     if (!set.offgrid) {
+      rows.push([s.battUsedKwh >= 0 ? 'Costo contando la batería gastada' : 'Costo descontando la batería ganada', money(Math.max(0, costoReal))]);
       rows.push(['Comprado a la red para la casa', nf(s.gridHouseKwh, 1) + ' kWh']);
       rows.push(['Comprado a la red para cargar la batería', nf(s.gridChargeKwh, 1) + ' kWh']);
     }
@@ -1966,53 +2413,121 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     if (set.p04 === 'SBU' && sim.st.switches > 8) tips.push('El inversor estuvo saltando entre la red y la batería. Revise que el programa 12 sea menor que el 13.');
     $('tips').innerHTML = tips.map(function (t) { return '<li>' + t + '</li>'; }).join('');
 
-    drawChart();
     var r = $('resumen');
     r.classList.add('on');
+    irAPestana('resumen');
+    ultimoResumen = { s: s, nd: nd, mes: mes };
+    drawChart();
     try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { r.scrollIntoView(); }
   }
 
   function drawChart() {
-    var W = 320, H = 140, L = 28, R = 8, T = 8, B = 20;
+    var W = 300, H = 148, L = 35, R = 42, T = 27, B = 24;
     var iw = W - L - R, ih = H - T - B;
+    var chart = $('chart'), reading = $('chart-reading'), hist = sim.st.hist;
+    var peak = hist.reduce(function (max, p) { return Math.max(max, p.pv, p.load, p.grid); }, 0);
+    var step = Math.max(0.5, Math.ceil(peak / 4 * 2) / 2);
     function X(t) { return L + iw * t / 1440; }
     function Y(p) { return T + ih * (1 - p / 100); }
-    var s = '';
+    function powerY(kw) { return Y(100 * kw / (4 * step)); }
+    var s = '<g aria-hidden="true">';
     // cortes
     sim.st.outages.forEach(function (o) {
-      s += '<rect x="' + X(o[0]) + '" y="' + T + '" width="' + Math.max(1, X(o[1]) - X(o[0])) + '" height="' + ih + '" fill="#d6453d" opacity=".14"/>';
+      var end = o[1] === null ? sim.st.t : o[1];
+      s += '<rect x="' + X(o[0]) + '" y="' + T + '" width="' + Math.max(1, X(end) - X(o[0])) + '" height="' + ih + '" fill="#d6453d" opacity=".14"/>';
     });
     // sol
-    var hist = sim.st.hist, area = 'M' + X(0) + ',' + Y(0);
-    hist.forEach(function (p) { area += ' L' + X(p.t) + ',' + (T + ih - ih * 0.55 * Math.min(1, p.pv / cfg.pvKwp)); });
-    area += ' L' + X(1440) + ',' + Y(0) + ' Z';
-    s += '<path d="' + area + '" fill="#f2a900" opacity=".28"/>';
+    if (hist.length) {
+      var area = 'M' + X(hist[0].t) + ',' + Y(0);
+      hist.forEach(function (p) { area += ' L' + X(p.t) + ',' + powerY(p.pv); });
+      area += ' L' + X(hist[hist.length - 1].t) + ',' + Y(0) + ' Z';
+      s += '<path d="' + area + '" fill="#f2a900" opacity=".28"/>';
+    }
     // marco y guías
     s += '<rect x="' + L + '" y="' + T + '" width="' + iw + '" height="' + ih + '" fill="none" stroke="#d9e0e7"/>';
-    var guides = [[cfg.cutoff, '25']];
-    if (set.p04 === 'SBU') { guides.push([set.p12, '12']); guides.push([set.p13, '13']); }
-    guides.forEach(function (g) {
-      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(g[0]) + '" y2="' + Y(g[0]) + '" stroke="#8c9aa8" stroke-dasharray="3 3"/>';
-      s += '<text x="' + (L - 3) + '" y="' + (Y(g[0]) + 3) + '" text-anchor="end">' + g[0] + '</text>';
+    var guides = [cfg.cutoff];
+    if (set.p04 === 'SBU') { guides.push(set.p12, set.p13); }
+    guides.forEach(function (pct) {
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(pct) + '" y2="' + Y(pct) + '" stroke="#8c9aa8" stroke-dasharray="3 3"/>';
     });
-    s += '<text x="' + (L - 3) + '" y="' + (Y(100) + 3) + '" text-anchor="end">100</text>';
-    s += '<text x="' + (L - 3) + '" y="' + (Y(0) + 3) + '" text-anchor="end">0</text>';
-    // batería
-    var pts = hist.map(function (p) { return X(p.t).toFixed(1) + ',' + Y(p.soc).toFixed(1); }).join(' ');
-    s += '<polyline points="' + pts + '" fill="none" stroke="#2e9e5b" stroke-width="2.2" stroke-linejoin="round"/>';
+    s += '<text x="' + L + '" y="12">%</text><text x="' + (W - R) + '" y="12" text-anchor="end">kW</text>';
+    var labels = guides.concat(100, 0).sort(function (a, b) { return b - a; })
+      .filter(function (pct, i, values) { return i === 0 || pct !== values[i - 1]; });
+    var positions = [], i;
+    for (i = 0; i < labels.length; i++) {
+      positions[i] = i ? Math.max(Y(labels[i]), positions[i - 1] + 14) : Y(labels[i]);
+    }
+    positions[labels.length - 1] = Y(0);
+    for (i = labels.length - 2; i >= 0; i--) {
+      positions[i] = Math.min(positions[i], positions[i + 1] - 14);
+    }
+    labels.forEach(function (pct, i) {
+      s += '<line x1="' + (L - 8) + '" x2="' + L + '" y1="' + positions[i] + '" y2="' + Y(pct) + '" stroke="#8c9aa8"/>';
+      s += '<text x="' + (L - 10) + '" y="' + (positions[i] + 4) + '" text-anchor="end">' + nf(pct, 0) + '</text>';
+    });
+    for (i = 0; i <= 4; i++) {
+      var kw = i * step, y = powerY(kw);
+      s += '<line x1="' + (W - R) + '" x2="' + (W - R + 4) + '" y1="' + y + '" y2="' + y + '" stroke="#8c9aa8"/>';
+      s += '<text x="' + (W - R + 7) + '" y="' + (y + 4) + '">' + nf(kw, kw % 1 ? 1 : 0) + '</text>';
+    }
+    function line(field, scale, style) {
+      var points = hist.map(function (p) {
+        return X(p.t).toFixed(1) + ',' + scale(p[field]).toFixed(1);
+      }).join(' ');
+      return '<polyline class="' + style + '" points="' + points + '" fill="none" stroke-width="2" stroke-linejoin="round"/>';
+    }
+    s += line('soc', Y, 'bateria') + line('load', powerY, 'consumo') + line('grid', powerY, 'red');
     // horas
     [0, 6, 12, 18, 24].forEach(function (h) {
       s += '<text x="' + X(h * 60) + '" y="' + (H - 6) + '" text-anchor="middle">' + h + ' h</text>';
     });
-    $('chart').innerHTML = s;
+    s += '<line class="chart-cursor" y1="' + T + '" y2="' + (H - B) + '" stroke="#16222e" visibility="hidden"/></g>';
+    chart.innerHTML = s;
+    var cursor = chart.querySelector('.chart-cursor'), index = -1;
+
+    function selectPoint(next) {
+      next = clamp(next, 0, hist.length - 1);
+      if (!hist.length || next === index) return;
+      index = next;
+      var p = hist[index], x = X(p.t);
+      cursor.setAttribute('x1', x);
+      cursor.setAttribute('x2', x);
+      cursor.setAttribute('visibility', 'visible');
+      reading.textContent = E.hhmm(p.t) + ' · Batería ' + nf(p.soc, 0) + ' % · Sol ' + nf(p.pv, 2) +
+        ' kW · Consumo ' + nf(p.load, 2) + ' kW · Red o generador ' + nf(p.grid, 2) + ' kW';
+    }
+    if (!chart.readPoint) {
+      ['pointerdown', 'pointermove', 'keydown'].forEach(function (type) {
+        chart.addEventListener(type, function (event) { chart.readPoint(event); });
+      });
+    }
+    chart.readPoint = function (event) {
+      if (!hist.length) return;
+      if (event.type === 'keydown') {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          selectPoint(index + (event.key === 'ArrowLeft' ? -1 : 1));
+        }
+        return;
+      }
+      var rect = chart.getBoundingClientRect();
+      var t = ((event.clientX - rect.left) * W / rect.width - L) * 1440 / iw;
+      var nearest = 0;
+      for (var j = 1; j < hist.length; j++) {
+        if (Math.abs(hist[j].t - t) < Math.abs(hist[nearest].t - t)) nearest = j;
+      }
+      selectPoint(nearest);
+    };
+    reading.textContent = '';
+    selectPoint(0);
   }
 
   /* ---------- Equipo ---------- */
   function fillEquipo() {
     $('eqBatt').value = cfg.battKwh; $('eqKwp').value = cfg.pvKwp;
     $('eqPvV').value = cfg.pvDay.summer; $('eqPvI').value = cfg.pvDay.winter;
-    $('eqInv').value = cfg.invKw; $('eqMaxChg').value = cfg.maxChargeKw;
-    $('eqGridChg').value = cfg.gridChargeKw; $('eqTariff').value = tariff;
+    $('eqInv').value = cfg.invKw; $('eqMaxChg').value = cfg.maxChargeKw; $('eqMaxDis').value = cfg.maxDisKw;
+    $('eqGridChg').value = cfg.gridChargeKw; $('eqTariff').value = tariff; $('eqIdle').value = Math.round(cfg.idleKw * 1000);
     var sel = $('eqBattSel'), m = 'custom';
     for (var i = 0; i < sel.options.length; i++) if (parseFloat(sel.options[i].value) === cfg.battKwh) m = sel.options[i].value;
     sel.value = m;
@@ -2021,9 +2536,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     cfg.battKwh = clamp(num($('eqBatt').value, cfg.battKwh), 1, 100);
     cfg.invKw = clamp(num($('eqInv').value, cfg.invKw), 1, 50);
     cfg.maxChargeKw = clamp(num($('eqMaxChg').value, cfg.maxChargeKw), 0.5, 50);
+    cfg.maxDisKw = clamp(num($('eqMaxDis').value, cfg.maxDisKw), 0.5, 50);
     cfg.gridChargeKw = clamp(num($('eqGridChg').value, cfg.gridChargeKw), 0.1, 50);
     cfg.pvDay.summer = clamp(num($('eqPvV').value, cfg.pvDay.summer), 0, 200);
     cfg.pvDay.winter = clamp(num($('eqPvI').value, cfg.pvDay.winter), 0, 200);
+    cfg.idleKw = clamp(num($('eqIdle').value, cfg.idleKw * 1000), 0, 500) / 1000;
     tariff = clamp(num($('eqTariff').value, tariff), 0, 5000);
     fillEquipo();
     renderInstTxt();
@@ -2043,11 +2560,81 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   }
   function syncLoadUI() {
     var r = $('rngBase');
-    if (set.total > parseFloat(r.max)) r.max = Math.ceil(set.total);   // un link con más consumo amplía la barra
+    if (set.total > parseFloat(r.max) * 0.8) r.max = Math.min(40, Math.ceil(set.total * 1.5));   // deja margen para probar con más consumo
     r.value = set.total;
   }
 
   /* ---------- Conexión de eventos ---------- */
+  var vistaMovil = window.matchMedia('not all and (min-width:700px)');
+  var pestanaActual = 'casa';
+
+  function actualizarPestanas() {
+    var foco = document.activeElement, moverFoco = false;
+    var activa = $('tab-' + pestanaActual);
+    Array.prototype.forEach.call($('pestanas').children, function (tab) {
+      var seleccionada = tab === activa;
+      tab.setAttribute('aria-selected', String(seleccionada));
+      tab.tabIndex = seleccionada ? 0 : -1;
+      tab.getAttribute('aria-controls').split(' ').forEach(function (id, i) {
+        var seccion = $(id), oculta = vistaMovil.matches && !seleccionada;
+        if (oculta && seccion.contains(foco)) moverFoco = true;
+        seccion.classList.toggle('oculta-pestana', oculta);
+        if (vistaMovil.matches) {
+          seccion.setAttribute('role', 'tabpanel');
+          seccion.setAttribute('aria-labelledby', tab.id);
+          if (i === 0) seccion.tabIndex = 0;
+        } else {
+          seccion.removeAttribute('role');
+          seccion.removeAttribute('aria-labelledby');
+          if (i === 0) seccion.removeAttribute('tabindex');
+        }
+      });
+    });
+    if (moverFoco) activa.focus();
+  }
+
+  function irAPestana(nombre) {
+    if (typeof nombre !== 'string') return false;
+    nombre = nombre.trim().toLowerCase();
+    var tab = $('tab-' + nombre);
+    if (!tab || tab.parentNode !== $('pestanas') || nombre === pestanaActual) return false;
+    pestanaActual = nombre;
+    actualizarPestanas();
+    return vistaMovil.matches;
+  }
+  window.irAPestana = irAPestana;
+
+  function wirePestanas() {
+    var barra = $('pestanas'), tabs = Array.prototype.slice.call(barra.children);
+    var encabezado = document.querySelector('header.top');
+    function medirBarras() {
+      document.documentElement.style.setProperty('--alto-encabezado', encabezado.offsetHeight + 'px');
+      document.documentElement.style.setProperty('--alto-barras', (encabezado.offsetHeight + barra.offsetHeight) + 'px');
+    }
+    barra.addEventListener('click', function (e) {
+      var tab = e.target.closest('button');
+      if (tabs.indexOf(tab) !== -1 && irAPestana(tab.id.slice(4))) window.scrollTo(0, 0);
+    });
+    barra.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(e.target);
+      if (i === -1) return;
+      if (e.key === 'ArrowLeft') i = (i + tabs.length - 1) % tabs.length;
+      else if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      else if (e.key === 'Home') i = 0;
+      else if (e.key === 'End') i = tabs.length - 1;
+      else return;
+      e.preventDefault();
+      tabs[i].click();
+      tabs[i].focus();
+    });
+    if (vistaMovil.addEventListener) vistaMovil.addEventListener('change', actualizarPestanas);
+    else vistaMovil.addListener(actualizarPestanas);
+    window.addEventListener('resize', medirBarras);
+    if (window.ResizeObserver) new window.ResizeObserver(medirBarras).observe(encabezado);
+    actualizarPestanas();
+    medirBarras();
+  }
+
   function wire() {
     $('kEnter').addEventListener('click', pressEnter);
     $('kEsc').addEventListener('click', pressEsc);
@@ -2069,6 +2656,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
     $('escenarios').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-act]'); if (!b) return;
+      irAPestana('casa');
       if (b.getAttribute('data-act') === 'nublada') {
         if (!antesNublada) antesNublada = { cloudy: set.cloudy, dias: $('selDays').value };
         set.season = 'winter'; set.cloudy = true;
@@ -2084,12 +2672,15 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       try { $('casa').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) {}
     });
     $('escBox').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (b) loadScenario(b.getAttribute('data-id'));
+      var b = e.target.closest('button[data-id]'); if (!b) return;
+      if (irAPestana('casa')) window.scrollTo(0, 0);
+      loadScenario(b.getAttribute('data-id'));
     });
 
     $('btnPlay').addEventListener('click', togglePlay);
+    $('btnPanelPlay').addEventListener('click', togglePlay);
     $('btnReset').addEventListener('click', function () { resetSim(); });
-    $('btnAgain').addEventListener('click', function () { resetSim(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('btnAgain').addEventListener('click', function () { irAPestana('casa'); resetSim(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('btnOutage').addEventListener('click', function () { gridLive = !gridLive; if (gridLive) genOn = false; updateAC(); syncButtons(); render(); });
     var toggleGen = function () { genOn = !genOn; updateAC(); syncButtons(); render(); };
     $('btnGen').addEventListener('click', toggleGen);
@@ -2105,14 +2696,15 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     $('selDays').addEventListener('change', function () { if (antesNublada) antesNublada.dias = this.value; daysTarget = parseInt(this.value, 10); resetSim(); });
     $('btnNextDay').addEventListener('click', function () {
       daysTarget = dayN + 1; $('resumen').classList.remove('on');
+      if (irAPestana('casa')) window.scrollTo(0, 0);
       if (sim.done) { nextDay(); } running = true; lastTs = 0; syncButtons(); requestAnimationFrame(loop);
     });
 
     $('segSeason').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      set.season = b.getAttribute('data-v'); syncSeasonUI(); renderEscenarios(); resetSim();
+      set.season = b.getAttribute('data-v'); syncSeasonUI(); renderEscenarios(); resetSim(); guardarProgramas();
     });
-    $('rngBase').addEventListener('input', function () { set.total = parseFloat(this.value) || 4; buildAparatos(); render(); });
+    $('rngBase').addEventListener('input', function () { set.total = parseFloat(this.value) || 4; buildAparatos(); render(); datosCambiaron(); });
     $('rngBase').addEventListener('change', function () {
       sim.note('info', 'Cambió el consumo base a ' + nf(set.total, set.total % 1 ? 1 : 0) + ' kWh al día (' + nf(baseKw(), 2) + ' kW parejos todo el día).');
       render();
@@ -2122,7 +2714,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     });
     $('rngSoc').addEventListener('change', function () { resetSim(); });
 
-    ['eqBatt', 'eqKwp', 'eqPvV', 'eqPvI', 'eqInv', 'eqMaxChg', 'eqGridChg', 'eqTariff'].forEach(function (id) {
+    ['eqBatt', 'eqKwp', 'eqPvV', 'eqPvI', 'eqInv', 'eqMaxChg', 'eqMaxDis', 'eqGridChg', 'eqIdle', 'eqTariff'].forEach(function (id) {
       $(id).addEventListener('change', function () {
         if (id === 'eqKwp') { // al cambiar los paneles, el sol del día cambia en la misma proporción
           var nk = clamp(num(this.value, cfg.pvKwp), 0.5, 100), f = nk / cfg.pvKwp;
@@ -2137,7 +2729,8 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       if (this.value === 'custom') return;
       var kw = parseFloat(this.value), b = EQ.bat.filter(function (x) { return x.kwh === kw; })[0], chg = invSel().chg;
       $('eqBatt').value = this.value;
-      $('eqMaxChg').value = b && b.chg ? Math.min(chg, b.chg) : chg;   // cada batería tiene su carga máxima
+      $('eqMaxChg').value = b && b.chg ? Math.min(chg, b.chg) : chg;   // cada batería tiene su carga y descarga máximas
+      if (b) $('eqMaxDis').value = b.dis;
       readEquipo(true);
     });
     $('btnLink').addEventListener('click', function () {
@@ -2146,10 +2739,11 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var listo = function () { b.textContent = 'Link copiado'; setTimeout(function () { b.textContent = 'Copiar link'; }, 1800); };
       try { navigator.clipboard.writeText(u).then(listo, function () { out.select(); }); } catch (e) { out.select(); }
     });
-    $('btnShapeReset').addEventListener('click', function () { set.shape = E.DEFAULT_SHAPE.slice(); buildShape(); });
+    $('btnShapeReset').addEventListener('click', function () { set.shape = E.DEFAULT_SHAPE.slice(); buildShape(); datosCambiaron(); });
     $('shapeBox').addEventListener('input', function (e) {
       var i = e.target.getAttribute('data-h'); if (i === null) return;
       set.shape[parseInt(i, 10)] = parseFloat(e.target.value);
+      datosCambiaron();
     });
   }
 
@@ -2188,7 +2782,282 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     var base = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://tupacleiva.github.io/simulador-inversor/';
     var conPaneles = Math.abs(kwpDe(inst.n) - cfg.pvKwp) < 0.005 ? '&paneles=' + inst.n : '';
     return base + '?bat=' + cfg.battKwh + conPaneles + '&kwp=' + cfg.pvKwp + '&pvv=' + cfg.pvDay.summer + '&pvi=' + cfg.pvDay.winter +
-      '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total + (set.offgrid ? '&red=no' : '') + (inst.gen ? '&gen=si' : '');
+      '&inv=' + cfg.invKw + '&tarifa=' + tariff + '&consumo=' + set.total + (set.offgrid ? '&red=no' : '') + (inst.gen ? '&gen=si' : '') +
+      '&p04=' + set.p04 + '&p05=' + set.p05 + '&p12=' + set.p12 + '&p13=' + set.p13 + (set.season === 'winter' ? '&temp=inv' : '');
+  }
+
+  /* ---------- Recordar los programas ---------- */
+  var LS_PROG = 'survolt-sim-programas';
+  var conLink = true;   // al mirar el link de un cliente no se pisa lo guardado en este teléfono
+  function guardarProgramas() {
+    if (conLink) return;
+    try { localStorage.setItem(LS_PROG, JSON.stringify({ casa: casaKey(), p04: set.p04, p05: set.p05, p12: set.p12, p13: set.p13, season: set.season })); } catch (e) { /* sin memoria del navegador */ }
+  }
+  function revisarProgramas(o) {
+    if (!o || OPTS['04'].indexOf(o.p04) < 0 || OPTS['05'].indexOf(o.p05) < 0) return null;
+    var enPaso = function (v, r, def) { return clamp(Math.round(num(v, def) / r.step) * r.step, r.min, r.max); };
+    return { p04: o.p04, p05: o.p05, p12: enPaso(o.p12, E.RANGES.p12, set.p12), p13: enPaso(o.p13, E.RANGES.p13, set.p13), season: o.season === 'winter' ? 'winter' : 'summer' };
+  }
+  function programasGuardados() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_PROG) || 'null');
+      return o && o.casa === casaKey() ? revisarProgramas(o) : null;
+    } catch (e) { return null; }
+  }
+  function programasDelLink() {
+    try {
+      var q = new URLSearchParams(location.search);
+      return revisarProgramas({ p04: q.get('p04'), p05: q.get('p05'), p12: q.get('p12'), p13: q.get('p13'), season: q.get('temp') === 'inv' ? 'winter' : 'summer' });
+    } catch (e) { return null; }
+  }
+  function ponerProgramas(o) {
+    if (!o) return;
+    set.p04 = o.p04; set.p05 = o.p05; set.p12 = o.p12; set.p13 = o.p13; set.season = o.season;
+    lcd.screen = 'home'; lcd.pending = null;
+    syncSeasonUI(); afterProgramChange(); resetSim();
+  }
+
+  /* ---------- Compartir ---------- */
+  // Código QR en modo byte, corrección L, versiones 1 a 20. Devuelve { n, m, mask } o null si el texto no cabe.
+  function crearQr(texto) {
+    var ECC = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28];
+    var BLO = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8];
+    var bytes = unescape(encodeURIComponent(texto)).split('').map(function (c) { return c.charCodeAt(0); });
+    var v, raw, a, cap, i, j, k, x, y;
+    for (v = 1; v <= 20; v++) {
+      raw = (16 * v + 128) * v + 64;
+      if (v > 1) { a = Math.floor(v / 7) + 2; raw -= (25 * a - 10) * a - 55; if (v > 6) raw -= 36; }
+      raw = Math.floor(raw / 8);
+      cap = raw - ECC[v] * BLO[v];
+      if (4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= cap * 8) break;
+    }
+    if (v > 20) return null;
+    // datos
+    var bits = [];
+    function poner(val, largo) { for (var b = largo - 1; b >= 0; b--) bits.push((val >>> b) & 1); }
+    poner(4, 4); poner(bytes.length, v < 10 ? 8 : 16);
+    bytes.forEach(function (b) { poner(b, 8); });
+    poner(0, Math.min(4, cap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (i = 0xEC; bits.length < cap * 8; i ^= 0xEC ^ 0x11) poner(i, 8);
+    var datos = [];
+    for (i = 0; i < bits.length; i += 8) datos.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    // corrección de errores (Reed-Solomon)
+    function mul(p, q) { var z = 0; for (var b = 7; b >= 0; b--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((q >>> b) & 1) * p; } return z; }
+    var gen = [], raiz = 1, ne = ECC[v], nb = BLO[v];
+    for (i = 0; i < ne; i++) gen.push(i === ne - 1 ? 1 : 0);
+    for (i = 0; i < ne; i++) {
+      for (j = 0; j < ne; j++) { gen[j] = mul(gen[j], raiz); if (j + 1 < ne) gen[j] ^= gen[j + 1]; }
+      raiz = mul(raiz, 2);
+    }
+    var cortos = nb - raw % nb, largo = Math.floor(raw / nb) - ne, bloques = [], ecc = [], pos = 0;
+    for (i = 0; i < nb; i++) {
+      var d = datos.slice(pos, pos + largo + (i < cortos ? 0 : 1)); pos += d.length;
+      var resto = gen.map(function () { return 0; });
+      d.forEach(function (b) { var f = b ^ resto.shift(); resto.push(0); gen.forEach(function (c, h) { resto[h] ^= mul(c, f); }); });
+      bloques.push(d); ecc.push(resto);
+    }
+    var todo = [];
+    for (i = 0; i <= largo; i++) for (j = 0; j < nb; j++) if (i < bloques[j].length) todo.push(bloques[j][i]);
+    for (i = 0; i < ne; i++) for (j = 0; j < nb; j++) todo.push(ecc[j][i]);
+    // dibujo
+    var n = 17 + 4 * v, m = [], fijo = [];
+    for (y = 0; y < n; y++) { m.push([]); fijo.push([]); for (x = 0; x < n; x++) { m[y].push(0); fijo[y].push(false); } }
+    function pon(px, py, val) { if (px >= 0 && py >= 0 && px < n && py < n) { m[py][px] = val ? 1 : 0; fijo[py][px] = true; } }
+    for (i = 0; i < n; i++) { pon(6, i, i % 2 === 0); pon(i, 6, i % 2 === 0); }
+    [[3, 3], [n - 4, 3], [3, n - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) { var r = Math.max(Math.abs(dx), Math.abs(dy)); pon(c[0] + dx, c[1] + dy, r !== 2 && r !== 4); }
+    });
+    if (v > 1) {
+      var na = Math.floor(v / 7) + 2, paso = Math.ceil((v * 4 + 4) / (na * 2 - 2)) * 2, al = [6];
+      for (i = n - 7; al.length < na; i -= paso) al.splice(1, 0, i);
+      al.forEach(function (cx, p) { al.forEach(function (cy, q) {
+        if ((p === 0 && q === 0) || (p === 0 && q === na - 1) || (p === na - 1 && q === 0)) return;
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) pon(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }); });
+    }
+    function formato(mask) {
+      var dat = 8 | mask, rem = dat, b;
+      for (b = 0; b < 10; b++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var f = (dat << 10 | rem) ^ 0x5412, bit = function (h) { return (f >>> h) & 1; };
+      for (b = 0; b <= 5; b++) pon(8, b, bit(b));
+      pon(8, 7, bit(6)); pon(8, 8, bit(7)); pon(7, 8, bit(8));
+      for (b = 9; b < 15; b++) pon(14 - b, 8, bit(b));
+      for (b = 0; b < 8; b++) pon(n - 1 - b, 8, bit(b));
+      for (b = 8; b < 15; b++) pon(8, n - 15 + b, bit(b));
+      pon(8, n - 8, 1);
+    }
+    formato(0);
+    if (v > 6) {
+      var rv = v; for (i = 0; i < 12; i++) rv = (rv << 1) ^ ((rv >>> 11) * 0x1F25);
+      var ver = v << 12 | rv;
+      for (i = 0; i < 18; i++) { var e = n - 11 + i % 3, g = Math.floor(i / 3); pon(e, g, (ver >>> i) & 1); pon(g, e, (ver >>> i) & 1); }
+    }
+    k = 0;
+    for (var der = n - 1; der >= 1; der -= 2) {
+      if (der === 6) der = 5;
+      for (var ve = 0; ve < n; ve++) for (j = 0; j < 2; j++) {
+        x = der - j; y = ((der + 1) & 2) === 0 ? n - 1 - ve : ve;
+        if (!fijo[y][x] && k < todo.length * 8) { m[y][x] = (todo[k >>> 3] >>> (7 - (k & 7))) & 1; k++; }
+      }
+    }
+    var MASK = [
+      function (x, y) { return (x + y) % 2; }, function (x, y) { return y % 2; }, function (x) { return x % 3; },
+      function (x, y) { return (x + y) % 3; }, function (x, y) { return (Math.floor(x / 3) + Math.floor(y / 2)) % 2; },
+      function (x, y) { return x * y % 2 + x * y % 3; }, function (x, y) { return (x * y % 2 + x * y % 3) % 2; },
+      function (x, y) { return ((x + y) % 2 + x * y % 3) % 2; }
+    ];
+    function aplicar(q) { for (var yy = 0; yy < n; yy++) for (var xx = 0; xx < n; xx++) if (!fijo[yy][xx] && MASK[q](xx, yy) === 0) m[yy][xx] ^= 1; }
+    function castigo() {
+      var total = 0, osc = 0, xx, yy, giro;
+      for (giro = 0; giro < 2; giro++) for (yy = 0; yy < n; yy++) {
+        var fila = '';
+        for (xx = 0; xx < n; xx++) fila += giro ? m[xx][yy] : m[yy][xx];
+        (fila.match(/0{5,}|1{5,}/g) || []).forEach(function (t) { total += t.length - 2; });
+        for (xx = 0; xx + 11 <= n; xx++) { var t11 = fila.substr(xx, 11); if (t11 === '10111010000' || t11 === '00001011101') total += 40; }
+      }
+      for (yy = 0; yy < n; yy++) for (xx = 0; xx < n; xx++) {
+        osc += m[yy][xx];
+        if (xx && yy && m[yy][xx] === m[yy][xx - 1] && m[yy][xx] === m[yy - 1][xx] && m[yy][xx] === m[yy - 1][xx - 1]) total += 3;
+      }
+      return total + Math.floor(Math.abs(osc * 20 - n * n * 10) / (n * n)) * 10;
+    }
+    var mejor = 0, menos = Infinity;
+    for (i = 0; i < 8; i++) { aplicar(i); formato(i); var c = castigo(); if (c < menos) { menos = c; mejor = i; } aplicar(i); }
+    aplicar(mejor); formato(mejor);
+    return { n: n, m: m, mask: mejor };
+  }
+  function dibujarQr() {
+    var q = crearQr(equipoLink()), box = $('qrBox');
+    if (!q) { box.innerHTML = '<p class="hint">El link es muy largo para un QR. Use «Copiar link».</p>'; return; }
+    var d = '';
+    q.m.forEach(function (f, y) { f.forEach(function (v, x) { if (v) d += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z'; }); });
+    box.innerHTML = '<svg viewBox="0 0 ' + (q.n + 8) + ' ' + (q.n + 8) + '" role="img" aria-label="Código QR con el link de esta casa" shape-rendering="crispEdges"><path fill="#000" d="' + d + '"/></svg>' +
+      '<p class="hint">Apunte la cámara del otro teléfono a este código.</p>';
+  }
+  var ultimoResumen = null;
+  function textoResumen() {
+    var u = ultimoResumen, s = u.s, l = ['*Simulador de inversor SurVolt*', $('instTxt').textContent,
+      (set.season === 'summer' ? 'Verano' : 'Invierno') + (set.cloudy ? ' nublado' : '') + ', ' + (u.nd > 1 ? u.nd + ' días' : '1 día') + ', ' + nf(s.loadKwh / u.nd, 1) + ' kWh al día',
+      'Programas: 04 ' + set.p04 + ', 05 ' + set.p05 + (set.p04 === 'SBU' ? ', 12 en ' + set.p12 + ' %, 13 en ' + set.p13 + ' %' : ''), ''];
+    if (!set.offgrid) {
+      if (u.mes > 0 && tariff > 0) l.push('Ahorro estimado al mes: ' + money(u.mes));
+      l.push('Comprado a la red: ' + nf(s.gridKwh, 1) + ' kWh');
+    }
+    if (inst.gen) l.push('Energía del generador: ' + nf(s.genKwh, 1) + ' kWh');
+    l.push('Sol aprovechado: ' + nf(s.pvUsed, 1) + ' kWh', 'Batería: mínimo ' + nf(s.minSoc, 0) + ' %, al final ' + nf(s.finalSoc, 0) + ' %');
+    if (s.hBlackout > 0.05) l.push('Horas sin luz en la casa: ' + hours(s.hBlackout));
+    l.push('', 'Es una simulación aproximada. Pruébela aquí: ' + equipoLink());
+    return l.join('\n');
+  }
+  function wireCompartir() {
+    $('btnWspRes').addEventListener('click', function () {
+      this.href = 'https://wa.me/?text=' + encodeURIComponent(textoResumen());
+    });
+    $('btnWsp').addEventListener('click', function () {
+      this.href = 'https://wa.me/?text=' + encodeURIComponent('Simulador de inversor SurVolt con los datos de su casa: ' + equipoLink());
+    });
+    $('btnQr').addEventListener('click', function () {
+      var ver = $('qrBox').hidden;
+      if (ver) dibujarQr();
+      $('qrBox').hidden = !ver;
+      this.textContent = ver ? 'Ocultar QR' : 'Mostrar QR';
+      this.setAttribute('aria-expanded', ver ? 'true' : 'false');
+    });
+  }
+  // Si cambia algo de la casa, lo que quedó en pantalla ya no corresponde.
+  function datosCambiaron() {
+    $('cmpOut').hidden = true;
+    $('linkOut').hidden = true;
+    if (!$('qrBox').hidden) dibujarQr();
+  }
+
+  /* ---------- Comparar dos configuraciones ---------- */
+  var cmpListo = null;   // las dos configuraciones de la última comparación
+  function listaComparar() {
+    var l = [{ id: 'actual', nombre: 'La que tiene ahora', p04: set.p04, p05: set.p05, p12: set.p12, p13: set.p13 }];
+    (set.offgrid ? E.SCENARIOS_OFF : E.SCENARIOS).forEach(function (s) {
+      if (s.temporada !== set.season || (s.nombre === 'Con generador' && !inst.gen)) return;
+      l.push({ id: s.nombre, nombre: s.nombre, p04: s.p04, p05: s.p05, p12: s.p12 || set.p12, p13: s.p13 || set.p13 });
+    });
+    return l;
+  }
+  function opcionesComparar() {
+    var l = listaComparar();
+    ['cmpA', 'cmpB'].forEach(function (id, i) {
+      var antes = $(id).value;
+      $(id).innerHTML = l.map(function (c) { return '<option value="' + c.id + '">' + c.nombre + '</option>'; }).join('');
+      var esta = l.some(function (c) { return c.id === antes; });
+      var otra = l.filter(function (c) { return c.id !== 'actual' && (c.p04 !== set.p04 || c.p05 !== set.p05 || c.p12 !== set.p12 || c.p13 !== set.p13); })[0];
+      $(id).value = esta ? antes : (i ? (otra || l[l.length - 1]).id : 'actual');
+    });
+    $('cmpCorteRow').hidden = set.offgrid;
+    $('cmpOut').hidden = true;
+  }
+  // Corre los días completos sin tocar la simulación que está en pantalla.
+  function correrConfig(c, nd, corte) {
+    var u = JSON.parse(JSON.stringify(set)), res = [], gen = false, s;
+    u.p04 = c.p04; u.p05 = c.p05; u.p12 = c.p12; u.p13 = c.p13;
+    u.extraKw = 0; u.spikeKw = 0; u.modo0 = null; u.off0 = false; u.hasGen = inst.gen; u.genAuto = inst.gen;
+    u.soc0 = parseInt($('rngSoc').value, 10) || 100;
+    for (var d = 0; d < nd; d++) {
+      u.gridUp = !set.offgrid || gen; u.acSrc = set.offgrid ? 'gen' : 'red';
+      s = E.createSim(cfg, u);
+      while (!s.done) {
+        var red = !set.offgrid && !(corte && d === nd - 1 && s.t >= 1140 && s.t < 1380);
+        if (red || !inst.gen) gen = false;
+        else if (!gen && s.socPct() <= u.p12) gen = true;
+        else if (gen && s.socPct() >= u.p13) gen = false;
+        u.gridUp = red || gen; u.acSrc = red ? 'red' : 'gen';
+        s.step();
+      }
+      res.push(s.summary(tariff));
+      u.soc0 = clamp(s.socPct(), 0, 100); u.modo0 = s.st.mode; u.off0 = s.st.off;
+    }
+    return sumaDias(res);
+  }
+  function comparar() {
+    var l = listaComparar(), nd = parseInt($('selDays').value, 10) || 1, corte = !set.offgrid && $('cmpCorte').checked;
+    cmpListo = ['cmpA', 'cmpB'].map(function (id) { return l.filter(function (c) { return c.id === $(id).value; })[0]; });
+    var r = cmpListo.map(function (c) { return correrConfig(c, nd, corte); });
+    var ahorro = r.map(function (s) { return Math.round((s.loadKwh * tariff - s.cost - s.battUsedKwh * tariff) / nd * 30 / 100) * 100; });
+    var filas = [];   // título, valores, texto, 1 = conviene más / -1 = conviene menos, diferencia que importa
+    if (!set.offgrid && tariff > 0) filas.push(['Ahorro estimado al mes', ahorro, money, 1, 500]);
+    if (!set.offgrid) filas.push(['Comprado a la red', r.map(function (s) { return s.gridKwh; }), function (x) { return nf(x, 1) + ' kWh'; }, -1, 0.1]);
+    if (inst.gen) filas.push(['Energía del generador', r.map(function (s) { return s.genKwh; }), function (x) { return nf(x, 1) + ' kWh'; }, -1, 0.1]);
+    filas.push(['Sol perdido', r.map(function (s) { return s.pvLost; }), function (x) { return nf(x, 1) + ' kWh'; }, -1, 0.1]);
+    filas.push(['Batería: nivel mínimo', r.map(function (s) { return s.minSoc; }), function (x) { return nf(x, 0) + ' %'; }, 1, 1]);
+    filas.push(['Batería al terminar', r.map(function (s) { return s.finalSoc; }), function (x) { return nf(x, 0) + ' %'; }, 1, 1]);
+    if (set.offgrid || corte) filas.push(['Horas sin luz en la casa', r.map(function (s) { return s.hBlackout; }), hours, -1, 0.05]);
+    function gana(f) { var d = (f[1][0] - f[1][1]) * f[3]; return Math.abs(d) < f[4] ? -1 : (d > 0 ? 0 : 1); }
+    $('cmpTabla').innerHTML = '<tr><th></th>' + cmpListo.map(function (c, i) {
+      return '<th>' + (i ? 'B' : 'A') + ': ' + c.nombre + '<br><small>' + c.p04 + ' · ' + c.p05 + (c.p04 === 'SBU' ? ' · ' + c.p12 + ' → ' + c.p13 : '') + '</small></th>';
+    }).join('') + '</tr>' + filas.map(function (f) {
+      var g = gana(f);
+      return '<tr><td>' + f[0] + '</td>' + f[1].map(function (v, i) { return '<td' + (g === i ? ' class="mejor"' : '') + '>' + f[2](v) + (g === i ? ' ✓' : '') + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    var AB = ['A', 'B'], t = [], de = function (n) { return filas.filter(function (f) { return f[0] === n; })[0]; };
+    var fa = de('Ahorro estimado al mes'), fl = de('Horas sin luz en la casa'), fg = de('Energía del generador'), fm = de('Batería: nivel mínimo'), g;
+    if (fl && (g = gana(fl)) >= 0) t.push('Con ' + AB[g] + ' la casa pasa menos tiempo sin luz (' + hours(fl[1][g]) + ' contra ' + hours(fl[1][1 - g]) + ').');
+    if (fa && (g = gana(fa)) >= 0) t.push(AB[g] + ' ahorra unos ' + money(Math.abs(fa[1][0] - fa[1][1])) + ' más al mes.');
+    if (set.offgrid && fg && (g = gana(fg)) >= 0) t.push(AB[g] + ' usa menos el generador.');
+    if ((g = gana(fm)) >= 0) t.push(AB[g] + ' guarda más batería de reserva.');
+    $('cmpTexto').textContent = t.length ? t.join(' ') : 'En estas condiciones las dos dan casi el mismo resultado.';
+    $('cmpNota').textContent = (set.season === 'summer' ? 'Verano' : 'Invierno') + (set.cloudy ? ' nublado' : ' despejado') + ', ' + (nd > 1 ? nd + ' días' : '1 día') + ', ' + nf(set.total, 1) + ' kWh al día, sin equipos extra.' +
+      (inst.gen ? ' El generador se enciende y se apaga solo, según los programas 12 y 13.' : '');
+    $('cmpOut').hidden = false;
+  }
+  function wireComparar() {
+    $('btnComparar').addEventListener('click', comparar);
+    ['cmpA', 'cmpB', 'cmpCorte'].forEach(function (id) { $(id).addEventListener('change', function () { $('cmpOut').hidden = true; }); });
+    $('cmpUsar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b || !cmpListo) return;
+      var c = cmpListo[+b.getAttribute('data-c')];
+      ponerProgramas({ p04: c.p04, p05: c.p05, p12: c.p12, p13: c.p13, season: set.season });
+      $('cmpA').value = 'actual';
+      irAPestana('casa');
+      try { $('casa').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (er) {}
+    });
   }
 
   /* ---------- Fase previa: la instalación ---------- */
@@ -2240,6 +3109,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
     cfg.pvKwp = kwp;
     cfg.pvDay.summer = Math.round(kwp * EQ.solPorKwp.summer * 10) / 10;
     cfg.pvDay.winter = Math.round(kwp * EQ.solPorKwp.winter * 10) / 10;
+    cfg.maxDisKw = b.dis;
     cfg.maxChargeKw = b.chg ? Math.min(iv.chg, b.chg) : iv.chg;
     // SUPUESTO (por verificar): carga desde generador ~10 A (0,5 kW), como en la instalación de Santa Juana
     cfg.gridChargeKw = inst.red ? 1.0 : 0.5;
@@ -2254,6 +3124,7 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
       var o = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
       if (o && EQ.inv.some(function (x) { return x.id === o.inv; }) && EQ.bat.some(function (x) { return x.kwh === o.bat; })) {
         inst = { inv: o.inv, bat: o.bat, n: clamp(parseInt(o.n, 10) || 6, EQ.minPan, 12), red: o.red !== false, gen: !!o.gen, genMode: o.genMode === 'auto' ? 'auto' : 'manual' };
+        if (o.consumo) set.total = inst.consumo = clamp(num(o.consumo, 4), 0.5, 40);
         return true;
       }
     } catch (e) { /* nada guardado */ }
@@ -2263,15 +3134,19 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
   var claveCasa = '';
   function casaKey() { return (inst.red ? 'R' : 'N') + (inst.gen ? 'G' : '-'); }
   function openSetup() {
-    claveCasa = casaKey(); renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; $('setup').scrollTop = 0; try { $('setupTitle').focus({ preventScroll: true }); } catch (e) {} }
+    claveCasa = casaKey(); $('setupMes').value = Math.round(set.total * 30); renderSetup(); $('setup').hidden = false; document.body.style.overflow = 'hidden'; $('setupContenido').scrollTop = 0; try { $('setupTitle').focus({ preventScroll: true }); } catch (e) {} }
   function closeSetup() {
     $('setup').hidden = true; document.body.style.overflow = '';
-    applyInst(); saveInst(); fillEquipo(); syncSeasonUI(); renderSeguro(); buildAparatos();
+    var mes = clamp(num($('setupMes').value, set.total * 30), 15, 1200);
+    if (Math.round(set.total * 30) !== mes) set.total = Math.round(mes / 30 * 100) / 100;
+    inst.consumo = set.total;
+    conLink = false;
+    applyInst(); saveInst(); syncLoadUI(); fillEquipo(); syncSeasonUI(); renderSeguro(); buildAparatos();
     if (claveCasa && claveCasa !== casaKey()) {
       var t = set.season === 'summer' ? 'ver' : 'inv';
       loadScenario(inst.red ? 'mix-' + t : (inst.gen ? 'off-gen-' : 'off-sol-') + t);
     }
-    renderEscenarios(); resetSim(); renderProgTable();
+    renderEscenarios(); resetSim(); renderProgTable(); guardarProgramas();
   }
 
   function wireSetup() {
@@ -2287,16 +3162,21 @@ input::placeholder{color:var(--grey);-webkit-text-fill-color:var(--grey)}
 
   /* ---------- Inicio ---------- */
   function init() {
+    conLink = true;   // mientras se arma la pantalla no se guarda nada
     var guardada = linkConEquipo() ? false : loadInst();   // el link manda: no se mezcla con lo guardado en el teléfono
     applyInst();
     applyUrlParams();
     fillPct($('sel12'), E.RANGES.p12); fillPct($('sel13'), E.RANGES.p13);
     buildShape(); fillEquipo(); syncSeasonUI(); syncLoadUI();
     renderEscenarios(); renderLegend(); syncSimple(); renderProgTable(); renderRuleWarning();
-    wirePanel(); wire(); wireInstalar(); wireSetup(); renderSeguro();
+    wirePanel(); wire(); wirePestanas(); wireInstalar(); wireSetup(); wireCompartir(); wireComparar(); renderSeguro();
     renderInstTxt();
+    iniciarMisiones();
     resetSim();
     if (set.offgrid) loadScenario(inst.gen ? 'off-gen-ver' : 'off-sol-ver');   // casa sin red: parte con su configuración recomendada
+    var delLink = programasDelLink();
+    ponerProgramas(delLink || (guardada ? programasGuardados() : null));
+    conLink = !!delLink || linkConEquipo();
     lcdRender();
     if (!guardada && !urlEq) { openSetup(); claveCasa = 'R-'; }
   }
